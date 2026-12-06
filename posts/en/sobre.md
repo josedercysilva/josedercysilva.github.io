@@ -1,4 +1,4 @@
-I'm **José Dercy**, a Computer Engineering undergraduate at the Federal University of Amazonas (UFAM) in Manaus, Brazil. My work sits at the intersection of low-level systems (C, Linux Kernel, real-time concurrency, and Verilog hardware architecture) and fullstack software development (Java, TypeScript, Python, SQL, and web applications).
+I'm **José Dercy Vieira da Silva Filho** (**José Dercy**), a Computer Engineering undergraduate at the Federal University of Amazonas (UFAM) in Manaus, Brazil. My work sits at the intersection of low-level systems (C, Linux Kernel, real-time concurrency, and Verilog hardware architecture) and fullstack software development (Java, TypeScript, Python, SQL, and web applications).
 
 I've always liked opening the "black box" of the tools I use every day: beyond building web applications, APIs, and databases, I enjoy dropping down the abstraction stack to understand how the operating system schedules threads, how memory is managed in C, and how code actually executes on hardware. I built this space to document my studies, engineering projects, and technical notes along the way.
 

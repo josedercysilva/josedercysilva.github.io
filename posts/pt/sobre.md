@@ -1,4 +1,4 @@
-Sou **José Dercy**, graduando em Engenharia de Computação na Universidade Federal do Amazonas (UFAM), em Manaus. Meu trabalho se concentra na interseção entre sistemas de baixo nível (C, Kernel Linux, tempo real e arquitetura de hardware em Verilog) e desenvolvimento fullstack (Java, TypeScript, Python, SQL e aplicações web).
+Sou **José Dercy Vieira da Silva Filho** (**José Dercy**), graduando em Engenharia de Computação na Universidade Federal do Amazonas (UFAM), em Manaus. Meu trabalho se concentra na interseção entre sistemas de baixo nível (C, Kernel Linux, tempo real e arquitetura de hardware em Verilog) e desenvolvimento fullstack (Java, TypeScript, Python, SQL e aplicações web).
 
 Sempre tive curiosidade de abrir a "caixa-preta" das ferramentas que uso no dia a dia: além de desenvolver aplicações web, APIs e bancos de dados, gosto de descer o nível de abstração para entender como o sistema operacional agenda *threads*, como a memória é gerenciada em C e como o código executa no hardware. Criei este espaço para documentar estudos, projetos e notas técnicas ao longo dessa trajetória.
 
