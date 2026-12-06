@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://josedercysilva.github.io/sitemap.xml
