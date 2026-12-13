@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MIPS 32-bits Pipeline de 5 Estágios em Verilog: Hazards, Síntese na FPGA MAX 10 e Quando Ele Perde para o Monociclo | José Dercy</title>
+  <meta name="description" content="Implementação em Verilog HDL de um processador MIPS de 5 estágios na FPGA Intel MAX 10 (DE10-Lite), comparando Monociclo, Pipeline sem hazards e Pipeline completo em Fmax e tempo real.">
+  <meta name="author" content="José Dercy Vieira da Silva Filho (José Dercy Silva)">
+  <meta name="keywords" content="verilog, mips, fpga, arquitetura, rtl">
+  <link rel="canonical" href="https://josedercysilva.github.io/pt/mips-pipeline-verilog/">
+  <link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/mips-pipeline-verilog/">
+  <link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/mips-pipeline-verilog/">
+  <link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/mips-pipeline-verilog/">
+  <link rel="alternate" type="application/rss+xml" title="José Dercy RSS Feed" href="https://josedercysilva.github.io/feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="José Dercy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MIPS 32-bits Pipeline de 5 Estágios em Verilog: Hazards, Síntese na FPGA MAX 10 e Quando Ele Perde para o Monociclo">
+  <meta property="og:description" content="Implementação em Verilog HDL de um processador MIPS de 5 estágios na FPGA Intel MAX 10 (DE10-Lite), comparando Monociclo, Pipeline sem hazards e Pipeline completo em Fmax e tempo real.">
+  <meta property="og:url" content="https://josedercysilva.github.io/pt/mips-pipeline-verilog/">
+  <meta property="og:image" content="https://josedercysilva.github.io/posts/mips-pipeline-verilog/img/de10_lite_depois_ordenar.jpg">
+  <meta property="article:published_time" content="2026-12-13">
+  <meta property="article:author" content="José Dercy Vieira da Silva Filho">
+  <meta property="article:tag" content="verilog">
+  <meta property="article:tag" content="mips">
+  <meta property="article:tag" content="fpga">
+  <meta property="article:tag" content="arquitetura">
+  <meta property="article:tag" content="rtl">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MIPS 32-bits Pipeline de 5 Estágios em Verilog: Hazards, Síntese na FPGA MAX 10 e Quando Ele Perde para o Monociclo">
+  <meta name="twitter:description" content="Implementação em Verilog HDL de um processador MIPS de 5 estágios na FPGA Intel MAX 10 (DE10-Lite), comparando Monociclo, Pipeline sem hazards e Pipeline completo em Fmax e tempo real.">
+  <meta name="twitter:image" content="https://josedercysilva.github.io/posts/mips-pipeline-verilog/img/de10_lite_depois_ordenar.jpg">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "MIPS 32-bits Pipeline de 5 Estágios em Verilog: Hazards, Síntese na FPGA MAX 10 e Quando Ele Perde para o Monociclo",
+  "description": "Implementação em Verilog HDL de um processador MIPS de 5 estágios na FPGA Intel MAX 10 (DE10-Lite), comparando Monociclo, Pipeline sem hazards e Pipeline completo em Fmax e tempo real.",
+  "inLanguage": "pt-BR",
+  "datePublished": "2026-12-13",
+  "dateModified": "2026-12-13",
+  "url": "https://josedercysilva.github.io/pt/mips-pipeline-verilog/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://josedercysilva.github.io/pt/mips-pipeline-verilog/"
+  },
+  "image": "https://josedercysilva.github.io/posts/mips-pipeline-verilog/img/de10_lite_depois_ordenar.jpg",
+  "keywords": "verilog, mips, fpga, arquitetura, rtl",
+  "author": {
+    "@type": "Person",
+    "name": "José Dercy",
+    "alternateName": [
+      "José Dercy Silva",
+      "José Dercy Vieira da Silva Filho",
+      "josedercysilva"
+    ],
+    "url": "https://josedercysilva.github.io/",
+    "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+    "jobTitle": "Computer Engineering Undergraduate & Systems / Fullstack Developer",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Universidade Federal do Amazonas (UFAM)"
+    },
+    "sameAs": [
+      "https://github.com/josedercysilva",
+      "https://www.linkedin.com/in/josedercysilva",
+      "https://www.tabnews.com.br/josedercysilva",
+      "https://dev.to/josedercysilva",
+      "https://news.ycombinator.com/user?id=josedercysilva"
+    ]
+  },
+  "codeRepository": "https://github.com/josedercysilva/mips-cpu-verilog"
+}
+  </script>
+  <link rel="stylesheet" href="../../css/style.css?v=10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-static-page="post" data-page-lang="pt" data-alt-url="../../en/mips-pipeline-verilog/">
+
+  <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
+  <header>
+    <div class="container nav-container">
+      <a href="../../index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Publicações</span><span class="accent-char">.</span></a>
+      <nav>
+        <a href="../../index.html" id="nav-home" data-i18n="nav.home">Início</a>
+        <a href="../../sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
+        <a href="../../arquivo.html" id="nav-archive" data-i18n="nav.archive">Arquivo</a>
+
+        <!-- Seletor de Idioma -->
+        <div class="seletor-idioma">
+          <button id="btn-lang-pt" class="btn-idioma ativo" type="button" aria-label="Português">PT</button>
+          <button id="btn-lang-en" class="btn-idioma" type="button" aria-label="English">EN</button>
+        </div>
+
+        <!-- Interruptor de Tema (Sol - Pílula Verde - Lua) -->
+        <div class="tema-toggle-container">
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <label class="switch" for="toggle-tema" aria-label="Alternar tema escuro/claro">
+            <input type="checkbox" id="toggle-tema" checked>
+            <span class="slider"></span>
+          </label>
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== LEITOR DE ARTIGO ==================== -->
+  <main class="container">
+    <article>
+      <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <a href="../../index.html" id="post-back-link" data-i18n="post.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
+            ← Voltar para todos os artigos
+          </a>
+
+          <a href="../../en/mips-pipeline-verilog/" id="post-translation-btn" class="tag" style="text-decoration: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;">🌐 Read this article in English →</a>
+        </div>
+
+        <div id="post-date" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+          13 de dezembro de 2026
+        </div>
+
+        <h1 id="post-title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem;">
+          MIPS 32-bits Pipeline de 5 Estágios em Verilog: Hazards, Síntese na FPGA MAX 10 e Quando Ele Perde para o Monociclo
+        </h1>
+
+        <p id="post-desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
+          Implementação em Verilog HDL de um processador MIPS de 5 estágios na FPGA Intel MAX 10 (DE10-Lite), comparando Monociclo, Pipeline sem hazards e Pipeline completo em Fmax e tempo real.
+        </p>
+
+        <div id="post-tags" class="post-tags">
+          <span class="tag">#verilog</span><span class="tag">#mips</span><span class="tag">#fpga</span><span class="tag">#arquitetura</span><span class="tag">#rtl</span>
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin-bottom: 2.5rem;" />
+
+      <!-- Conteúdo do Markdown pré-renderizado -->
+      <div id="post-body" class="prose">
+<p>Implementamos em Verilog HDL (IEEE 1364-2005), no repositório aberto <a href="https://github.com/josedercysilva/mips-cpu-verilog" rel="noopener noreferrer" target="_blank"><code>mips-cpu-verilog</code></a> em parceria com <a href="https://github.com/vs0808" rel="noopener noreferrer" target="_blank">Vinicius Menezes</a>, um processador MIPS de 32 bits com pipeline de 5 estágios (<code>IF</code>, <code>ID</code>, <code>EX</code>, <code>MEM</code>, <code>WB</code>), 16 instruções e prototipação física na placa Terasic DE10-Lite (FPGA Intel MAX 10). Para medir o custo real de cada decisão de microarquitetura, sintetizamos e comparamos três variantes no mesmo silício: o <strong>Monociclo</strong> (baseline), um <strong>Pipeline sem controle de hazards</strong> e o <strong>Pipeline com controle completo de hazards</strong>.</p>
+<p>Os testes revelaram dois resultados contra-intuitivos:</p>
+<ol>
+<li>A variante sem controle de hazards atingiu o maior clock da FPGA (<strong>64,34 MHz</strong>), mas executou o <em>Bubble Sort</em> até <strong>1,82× mais lento</strong> em tempo real do que o pipeline completo (<strong>58,25 MHz</strong>) devido à inserção de <code>nop</code>s.</li>
+<li>Mesmo com forwarding e detecção de <em>Load-Use</em> em hardware, o pipeline venceu no <em>Bubble Sort</em> (<code>1,022×</code>), mas <strong>perdeu para o Monociclo em código recursivo (<code>fib(7)</code>, <code>0,882×</code>)</strong>.</li>
+</ol>
+<hr/>
+<h2>1. Arquitetura do núcleo de 5 estágios</h2>
+<p>O processador adota arquitetura Harvard (ROM de instruções e RAM de dados separadas de 256 palavras × 32 bits) e suporta exatamente <strong>16 instruções</strong>: <code>add</code>, <code>sub</code>, <code>and</code>, <code>or</code>, <code>slt</code>, <code>nor</code>, <code>sll</code>, <code>jr</code>, <code>lw</code>, <code>sw</code>, <code>addi</code>, <code>slti</code>, <code>beq</code>, <code>bne</code>, <code>j</code> e <code>jal</code>.</p>
+<p>Esse repertório foi definido como o subconjunto mínimo capaz de executar o algoritmo clássico de ordenação <code>sort</code>/<code>swap</code> (denominado <em>Bubble Sort</em> em Patterson &amp; Hennessy, Cap. 2, embora opere por inserção com trocas adjacentes), traduzido em <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/assembly-mips/sort.s" rel="noopener noreferrer" target="_blank"><code>assembly-mips/sort.s</code></a> com chamada de sub-rotina, salvamento em pilha (<code>$sp</code>) e indexação por palavra (<code>sll</code>):</p>
+<pre><code class="language-c">void sort(int v[], int n) {
+    int i, j;
+    for (i = 0; i &lt; n; i += 1) {
+        for (j = i - 1; j &gt;= 0 &amp;&amp; v[j] &gt; v[j + 1]; j -= 1) {
+            swap(v, j);
+        }
+    }
+}
+
+void swap(int v[], int k) {
+    int temp;
+    temp = v[k];
+    v[k] = v[k + 1];
+    v[k + 1] = temp;
+}
+</code></pre>
+<p>Todo o núcleo em <a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/src" rel="noopener noreferrer" target="_blank"><code>src/</code></a> é composto por <strong>20 módulos parametrizados</strong> (<code>DATA_WIDTH</code>, <code>ADDR_WIDTH</code>, <code>MEM_DEPTH</code>, <code>REG_ADDR_WIDTH</code>) organizados em <code>datapath/</code>, <code>control/</code>, <code>memory/</code>, <code>pipeline/</code>, <code>hazard/</code> e integrados em <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/src/mips_pipeline_top.v" rel="noopener noreferrer" target="_blank"><code>src/mips_pipeline_top.v</code></a>. O guia <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/ARCHITECTURE.md" rel="noopener noreferrer" target="_blank"><code>ARCHITECTURE.md</code></a> documenta o inventário completo dos 20 módulos, o passeio estágio a estágio e a tabela-verdade de controle das 16 instruções.</p>
+<figure class="prose-figure"><a href="../../posts/mips-pipeline-verilog/img/arquitetura_pipeline_mips.svg" rel="noopener noreferrer" target="_blank"><img alt="Datapath completo do MIPS Pipeline de 5 estágios com controle de hazards" loading="lazy" src="../../posts/mips-pipeline-verilog/img/arquitetura_pipeline_mips.svg"/></a><figcaption>Datapath completo do MIPS Pipeline de 5 estágios com controle de hazards</figcaption></figure>
+<hr/>
+<h2>2. Onde a teoria do livro vira problema de RTL</h2>
+<p>Em diagramas didáticos, <em>forwarding</em>, <em>stalls</em> e <em>flushes</em> aparecem como caixas isoladas. Na prática em Verilog, os bugs surgem nos casos de borda entre estágios. Abaixo estão as quatro decisões que definem o comportamento do <code>src/</code>.</p>
+<h3>Prioridade <code>EX/MEM &gt; MEM/WB</code> e proteção de <code>$zero</code></h3>
+<p>Na <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/src/hazard/forwarding_unit.v" rel="noopener noreferrer" target="_blank"><code>src/hazard/forwarding_unit.v</code></a>, se duas instruções consecutivas escrevem no mesmo registrador antes de uma terceira lê-lo, o valor mais recente está em <code>EX/MEM</code> e deve prevalecer sobre <code>MEM/WB</code>. Além disso, <code>$zero</code> (<code>$0</code>) nunca pode ser encaminhado:</p>
+<pre><code class="language-verilog">// Encaminhamento para o operando A (rs)
+if (ex_mem_reg_write &amp;&amp; (ex_mem_write_reg != {REG_ADDR_WIDTH{1'b0}}) &amp;&amp; (ex_mem_write_reg == id_ex_rs))
+    forward_a = 2'b10;
+else if (mem_wb_reg_write &amp;&amp; (mem_wb_write_reg != {REG_ADDR_WIDTH{1'b0}}) &amp;&amp; (mem_wb_write_reg == id_ex_rs))
+    forward_a = 2'b01;
+else
+    forward_a = 2'b00;
+</code></pre>
+<h3>Encaminhamento de <code>jal -&gt; jr $ra</code>, <code>WB -&gt; ID</code> e bloqueio de <code>jr</code></h3>
+<p>Três detalhes em <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/src/mips_pipeline_top.v" rel="noopener noreferrer" target="_blank"><code>src/mips_pipeline_top.v</code></a> evitam falhas silenciosas em chamadas de sub-rotina:</p>
+<ol>
+<li><strong>Retorno imediato após <code>jal</code>:</strong> quando <code>jal</code> está em <code>EX/MEM</code> (<code>mem_mem_to_reg == 2'b10</code>), o resultado ainda não passou pela ULA — o dado válido é <code>mem_pc_plus_4</code>:<pre><code class="language-verilog">wire [DATA_WIDTH-1:0] mem_forward_data = (mem_mem_to_reg == 2'b10) ? mem_pc_plus_4 : mem_alu_result;
+</code></pre>
+</li>
+<li><strong>Write-through <code>WB -&gt; ID</code> fora do <code>reg_file.v</code>:</strong> dois multiplexadores no estágio <code>ID</code> de <code>mips_pipeline_top.v</code> encaminham <code>wb_write_data</code> diretamente para <code>id_read_data1/2</code> no mesmo ciclo da escrita. Manter isso fora de <code>reg_file.v</code> permitiu reutilizar o mesmo banco de registradores na variante sem controle de hazards.</li>
+<li><strong>Zerar <code>reg_write</code> para <code>jr</code>:</strong> no <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/src/control/main_control.v" rel="noopener noreferrer" target="_blank"><code>main_control.v</code></a>, instruções Tipo-R saem com <code>reg_write = 1</code>. O top-level zera explicitamente esse sinal quando <code>id_is_jr</code> é verdadeiro (<code>id_reg_write = id_reg_write_raw &amp; ~id_is_jr</code>), impedindo falsos gatilhos na <code>forwarding_unit</code>.</li>
+</ol>
+<h3>Detecção de <em>Load-Use</em> sem gerar latches</h3>
+<p>Quando uma instrução no <code>ID</code> depende de um <code>lw</code> que está no <code>EX</code>, o encaminhamento não resolve a tempo porque o dado só sai da RAM no estágio <code>MEM</code>. A <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/src/hazard/hazard_detection_unit.v" rel="noopener noreferrer" target="_blank"><code>src/hazard/hazard_detection_unit.v</code></a> congela <code>PC</code> e <code>IF/ID</code> por 1 ciclo e seleciona sinais zerados para <code>ID/EX</code>:</p>
+<pre><code class="language-verilog">always @(*) begin
+    if (id_ex_mem_read &amp;&amp; (id_ex_rt != {REG_ADDR_WIDTH{1'b0}}) &amp;&amp;
+        ((id_ex_rt == if_id_rs) || (id_ex_rt == if_id_rt))) begin
+        pc_write        = 1'b0;
+        if_id_write     = 1'b0;
+        control_mux_sel = 1'b1;
+    end else begin
+        pc_write        = 1'b1;
+        if_id_write     = 1'b1;
+        control_mux_sel = 1'b0;
+    end
+end
+</code></pre>
+<h3>Flushes síncronos e prioridade do <code>next_pc</code></h3>
+<p>Saltos incondicionais (<code>j</code>, <code>jal</code>) são resolvidos no estágio <code>ID</code> (<code>1</code> bolha via <code>if_id_flush</code>), enquanto desvios condicionais (<code>beq</code>, <code>bne</code>) e <code>jr</code> são resolvidos no <code>EX</code> (<code>2</code> bolhas via <code>if_id_flush</code> e <code>id_ex_flush</code>). Como uma instrução no <code>EX</code> é sempre mais antiga que uma no <code>ID</code>, <code>ex_branch_taken</code> e <code>ex_jr</code> têm prioridade sobre <code>id_jump_taken</code> na seleção de <code>next_pc</code>:</p>
+<pre><code class="language-verilog">assign if_id_flush = ex_branch_taken | ex_jr | id_jump_taken;
+assign id_ex_flush = ex_branch_taken | ex_jr;
+
+always @(*) begin
+    if (ex_branch_taken)      next_pc = ex_branch_target;
+    else if (ex_jr)           next_pc = ex_forward_a_data;
+    else if (id_jump_taken)   next_pc = id_pc_jump;
+    else                      next_pc = if_pc_plus_4;
+end
+</code></pre>
+<hr/>
+<h2>3. Síntese na FPGA MAX 10 e o paradoxo dos 64,34 MHz</h2>
+<p>Os três núcleos isolados foram sintetizados no Intel Quartus Prime 19.1 para a FPGA <strong>Intel MAX 10 (<code>10M50DAF484C7G</code>)</strong> com restrição de clock de 50,00 MHz (modelo <em>Slow 1200mV 85C</em>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Métrica</th>
+<th style="text-align:center">Monociclo (<a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/monociclo" rel="noopener noreferrer" target="_blank"><code>monociclo/</code></a>)</th>
+<th style="text-align:center">Pipeline s/ Hazards (<a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/pipeline_sem_hazard" rel="noopener noreferrer" target="_blank"><code>pipeline_sem_hazard/</code></a>)</th>
+<th style="text-align:center">Pipeline c/ Hazards (<a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/src" rel="noopener noreferrer" target="_blank"><code>src/</code></a>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Logic Elements (LEs)</strong></td>
+<td style="text-align:center"><code>13.093 / 49.760</code> (<code>26%</code>)</td>
+<td style="text-align:center"><code>12.190 / 49.760</code> (<code>24%</code>)</td>
+<td style="text-align:center"><code>12.424 / 49.760</code> (<code>25%</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LUTs Combinacionais</strong></td>
+<td style="text-align:center"><code>7.926</code> (<code>16%</code>)</td>
+<td style="text-align:center"><code>8.020</code> (<code>16%</code>)</td>
+<td style="text-align:center"><code>8.312</code> (<code>17%</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Registradores Dedicados</strong></td>
+<td style="text-align:center"><code>9.217</code> (<code>19%</code>)</td>
+<td style="text-align:center"><code>9.611</code> (<code>19%</code>)</td>
+<td style="text-align:center"><code>9.614</code> (<code>19%</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Fmax (Slow 1200mV 85C)</strong></td>
+<td style="text-align:center"><code>45,31 MHz</code> (<code>22,07 ns</code>)</td>
+<td style="text-align:center"><code>64,34 MHz</code> (<code>15,54 ns</code>)</td>
+<td style="text-align:center"><strong>58,25 MHz</strong> (<code>17,17 ns</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Setup Slack (<code>clk</code> @ 50 MHz)</strong></td>
+<td style="text-align:center"><code>-2,070 ns</code> <em>(não fecha)</em></td>
+<td style="text-align:center"><code>+4,457 ns</code> <em>(cumpre)</em></td>
+<td style="text-align:center"><strong>+2,833 ns</strong> <em>(cumpre)</em></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Nota:</strong> <em>Pipeline s/ Hazards</em> refere-se ao pipeline <strong>sem controle de hazards</strong> em hardware (<a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/pipeline_sem_hazard" rel="noopener noreferrer" target="_blank"><code>pipeline_sem_hazard/</code></a>); <em>Pipeline c/ Hazards</em> refere-se ao pipeline <strong>com controle de hazards</strong> em hardware (<a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/src" rel="noopener noreferrer" target="_blank"><code>src/</code></a>).</p>
+</blockquote>
+<figure class="prose-figure"><a href="../../posts/mips-pipeline-verilog/img/fmax_fpga_max10.svg" rel="noopener noreferrer" target="_blank"><img alt="Frequência máxima das três arquiteturas frente ao oscilador de 50 MHz da DE10-Lite" loading="lazy" src="../../posts/mips-pipeline-verilog/img/fmax_fpga_max10.svg"/></a><figcaption>Frequência máxima das três arquiteturas frente ao oscilador de 50 MHz da DE10-Lite</figcaption></figure>
+<p>Adicionar o controle completo de hazards custou apenas <strong>+234 LEs (+1,9%)</strong> em relação ao pipeline sem controle, mantendo Fmax em <strong>58,25 MHz</strong> (acima dos 50 MHz nativos da placa, onde o Monociclo não fecha <em>timing</em>). Como a RAM de dados de <code>256 × 32 bits</code> possui leitura combinacional, o Quartus a infere em <em>flip-flops</em> e multiplexadores em LUTs (em vez de blocos BRAM M9K síncronos), o que explica os <code>~9.200–9.600</code> registradores dedicados e mantém o estágio <code>MEM</code> pesado no caminho crítico.</p>
+<p>Na execução do <code>sort.bin</code> (até a ordenação da RAM), o paradoxo do clock maior aparece:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Arquitetura / Firmware</th>
+<th style="text-align:center">Status</th>
+<th style="text-align:center">Instr. Estáticas (<code>nop</code>s)</th>
+<th style="text-align:center">Ciclos</th>
+<th style="text-align:center">CPI</th>
+<th style="text-align:center">Tempo Real (Fmax)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Pipeline s/ Hazards</strong> — Original (<code>sort.bin</code>)</td>
+<td style="text-align:center">FAIL</td>
+<td style="text-align:center"><code>49</code> (<code>8</code>)</td>
+<td style="text-align:center"><em>timeout</em></td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">Corrompe dados / fluxo</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Pipeline s/ Hazards</strong> — Bolhas (<code>sort_nops.bin</code>)</td>
+<td style="text-align:center">PASS</td>
+<td style="text-align:center"><code>97</code> (<code>56</code>)</td>
+<td style="text-align:center"><code>392</code></td>
+<td style="text-align:center"><code>2,53</code></td>
+<td style="text-align:center"><code>6.092,6 ns</code> (<code>1,82×</code> mais lento)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Pipeline s/ Hazards</strong> — Reordenado (<code>sort_reordenado.bin</code>)</td>
+<td style="text-align:center">PASS</td>
+<td style="text-align:center"><code>84</code> (<code>43</code>)</td>
+<td style="text-align:center"><code>361</code></td>
+<td style="text-align:center"><code>2,33</code></td>
+<td style="text-align:center"><code>5.610,8 ns</code> (<code>1,68×</code> mais lento)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Monociclo</strong> (<code>sort.bin</code>)</td>
+<td style="text-align:center">PASS</td>
+<td style="text-align:center"><code>49</code> (<code>8</code>)</td>
+<td style="text-align:center"><code>155</code></td>
+<td style="text-align:center"><code>1,00</code></td>
+<td style="text-align:center"><code>3.420,8 ns</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Pipeline c/ Hazards</strong> (<code>sort.bin</code>)</td>
+<td style="text-align:center"><strong>PASS</strong></td>
+<td style="text-align:center"><code>49</code> (<code>8</code>)</td>
+<td style="text-align:center"><strong>195</strong></td>
+<td style="text-align:center"><strong>1,26</strong></td>
+<td style="text-align:center"><strong>3.348,2 ns</strong></td>
+</tr>
+</tbody>
+</table>
+<figure class="prose-figure"><a href="../../posts/mips-pipeline-verilog/img/tempo_execucao_sort.svg" rel="noopener noreferrer" target="_blank"><img alt="Tempo real de execução do sort.bin em Fmax nas quatro configurações funcionais" loading="lazy" src="../../posts/mips-pipeline-verilog/img/tempo_execucao_sort.svg"/></a><figcaption>Tempo real de execução do sort.bin em Fmax nas quatro configurações funcionais</figcaption></figure>
+<p>Sem hardware de hazards, o programa original falha. Mitigar em software via <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/pipeline_sem_hazard/montar_sem_hazard.py" rel="noopener noreferrer" target="_blank"><code>montar_sem_hazard.py</code></a> com <code>nop</code>s mecânicos ou reordenamento de instruções eleva o CPI (calculado sobre as <code>155</code> instruções dinâmicas úteis do laço original) para <code>2,33–2,53</code>, fazendo o núcleo de <strong>64,34 MHz</strong> levar <strong>5.610,8–6.092,6 ns</strong> — muito atrás do pipeline com controle em hardware (<strong>3.348,2 ns</strong>).</p>
+<hr/>
+<h2>4. Quando o pipeline perde para o monociclo</h2>
+<p>Comparando o Monociclo (<code>Tmin = 22,07 ns</code>) e o Pipeline com controle de hazards (<code>Tmin = 17,17 ns</code>) em três firmwares distintos:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Firmware (<a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/assembly-mips" rel="noopener noreferrer" target="_blank"><code>assembly-mips/</code></a>)</th>
+<th style="text-align:center">Mono (ciclos / tempo)</th>
+<th style="text-align:center">Pipeline (ciclos / tempo)</th>
+<th style="text-align:center">CPI / IPC</th>
+<th style="text-align:center">Speedup (Fmax)</th>
+<th style="text-align:center">Desperdício (<code>stalls</code> + <code>flushes</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>sort.bin</code> <em>(RAM ordenada)</em></td>
+<td style="text-align:center"><code>155</code> / <code>3.420,8 ns</code></td>
+<td style="text-align:center"><code>195</code> / <code>3.348,2 ns</code></td>
+<td style="text-align:center"><code>1,26</code> / <code>0,79</code></td>
+<td style="text-align:center"><strong>1,022×</strong></td>
+<td style="text-align:center"><code>39</code> slots (<code>20,0%</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>sort.bin</code> <em>(fim <code>jr $ra -&gt; 0</code>)</em></td>
+<td style="text-align:center"><code>187</code> / <code>4.127,1 ns</code></td>
+<td style="text-align:center"><code>238</code> / <code>4.086,5 ns</code></td>
+<td style="text-align:center"><code>1,27</code> / <code>0,79</code></td>
+<td style="text-align:center"><strong>1,010×</strong></td>
+<td style="text-align:center"><code>51</code> slots (<code>21,4%</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>teste_isa.bin</code> <em>(16 instr.)</em></td>
+<td style="text-align:center"><code>40</code> / <code>882,8 ns</code></td>
+<td style="text-align:center"><code>50</code> / <code>858,5 ns</code></td>
+<td style="text-align:center"><code>1,25</code> / <code>0,80</code></td>
+<td style="text-align:center"><strong>1,028×</strong></td>
+<td style="text-align:center"><code>9</code> slots (<code>18,0%</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>teste_hazards.bin</code> <em>(<code>fib(7)</code>)</em></td>
+<td style="text-align:center"><code>495</code> / <code>10.924,6 ns</code></td>
+<td style="text-align:center"><code>721</code> / <code>12.379,6 ns</code></td>
+<td style="text-align:center"><code>1,46</code> / <code>0,69</code></td>
+<td style="text-align:center"><strong>0,882×</strong></td>
+<td style="text-align:center"><code>225</code> slots (<code>31,2%</code>)</td>
+</tr>
+</tbody>
+</table>
+<figure class="prose-figure"><a href="../../posts/mips-pipeline-verilog/img/anatomia_ciclos_pipeline.svg" rel="noopener noreferrer" target="_blank"><img alt="Anatomia dos ciclos no pipeline: ciclos úteis versus stalls e flushes de controle" loading="lazy" src="../../posts/mips-pipeline-verilog/img/anatomia_ciclos_pipeline.svg"/></a><figcaption>Anatomia dos ciclos no pipeline: ciclos úteis versus stalls e flushes de controle</figcaption></figure>
+<p>A conta é direta: como o ganho máximo de frequência do pipeline sobre o monociclo é <code>58,25 / 45,31 = 1,29×</code>, o pipeline só vence em tempo real quando <strong>CPI &lt; 1,29</strong>.</p>
+<p>No <code>sort.bin</code> e no <code>teste_isa.bin</code>, o CPI fica entre <code>1,25</code> e <code>1,27</code> e o pipeline vence. Já em <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/assembly-mips/teste_hazards.s" rel="noopener noreferrer" target="_blank"><code>teste_hazards.bin</code></a> (que executa a recursão dupla <code>fib(7)</code>, com espelho validado no MARS 4.5 em <a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/assembly-mips/mars" rel="noopener noreferrer" target="_blank"><code>assembly-mips/mars/</code></a>), a alta densidade de desvios e chamadas (<code>beq</code>, <code>bne</code>, <code>jal</code>, <code>jr</code>) gera <code>66</code> flushes no EX (×2 ciclos) e <code>49</code> no ID (×1 ciclo). O desperdício sobe para <strong>31,2%</strong>, o CPI vai a <strong>1,46</strong> e o Monociclo termina em <code>10.924,6 ns</code> contra <code>12.379,6 ns</code> do Pipeline. O principal gargalo não são os <em>stalls</em> de dados, mas os <strong>flushes de controle</strong>.</p>
+<hr/>
+<h2>5. Prototipação física na Terasic DE10-Lite</h2>
+<p>Para validar o processador em silício sem alterar o núcleo de <code>src/</code>, construímos uma camada SoC aditiva em <a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/fpga" rel="noopener noreferrer" target="_blank"><code>fpga/</code></a> (com pinagem completa documentada em <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/fpga/README.md" rel="noopener noreferrer" target="_blank"><code>fpga/README.md</code></a>):</p>
+<figure class="prose-figure"><a href="../../posts/mips-pipeline-verilog/img/arquitetura_soc_de10_lite.svg" rel="noopener noreferrer" target="_blank"><img alt="Arquitetura do SoC MIPS Pipeline embarcado na Terasic DE10-Lite" loading="lazy" src="../../posts/mips-pipeline-verilog/img/arquitetura_soc_de10_lite.svg"/></a><figcaption>Arquitetura do SoC MIPS Pipeline embarcado na Terasic DE10-Lite</figcaption></figure>
+<ul>
+<li><a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/fpga/mips_pipeline_soc.v" rel="noopener noreferrer" target="_blank"><code>fpga/mips_pipeline_soc.v</code></a> adiciona leitura mapeada em memória (MMIO nos endereços <code>0x3E0..0x3F4</code>) no estágio <code>MEM</code> para o firmware <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/fpga/sort_fpga_soc.s" rel="noopener noreferrer" target="_blank"><code>sort_fpga_soc.s</code></a> ler o vetor inicial.</li>
+<li><a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/fpga/lfsr_vec_gen.v" rel="noopener noreferrer" target="_blank"><code>fpga/lfsr_vec_gen.v</code></a> entrega o vetor fixo <code>9 5 8 2 7 1</code> (<code>SW[3] = 0</code>) ou sorteia 6 dígitos <code>0..9</code> via LFSR de 32 bits @ 50 MHz (<code>SW[3] = 1</code>).</li>
+<li><a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/fpga/de10_lite_top.v" rel="noopener noreferrer" target="_blank"><code>fpga/de10_lite_top.v</code></a> implementa <em>Power-On Reset</em>, sincronização 2-FF e <em>debounce</em> (≈20 ms) para <code>KEY[1:0]</code>/<code>SW[9:0]</code>, divisor de clock em quatro regimes (passo manual em <code>KEY[1]</code>, <code>~2,98 Hz</code>, <code>~23,84 Hz</code> e <code>25 MHz</code>), espelho dos 6 dígitos nos displays <code>HEX5..HEX0</code> (com ponto decimal <code>DP</code> acendendo por 4 ciclos a cada escrita de <code>swap</code>), contador BCD de ciclos (<code>SW[9] = 1</code>) e telemetria de <code>done</code>, <code>dmem_we</code>, <code>stall</code>, <code>flush</code>, <code>run</code> e <code>pc[6:2]</code> em <code>LEDR[9:0]</code>.</li>
+</ul>
+<p>A síntese completa com <strong>71/71 pinos oficiais</strong> fechou com <strong>13.083 LEs (26%)</strong>, <strong>9.920 registradores (20%)</strong>, <strong>Fmax = 40,72 MHz</strong> em <code>cpu_clk</code> (<code>136,80 MHz</code> em <code>MAX10_CLK1_50</code>) e <strong>TNS = 0,000 ns</strong>, ordenando <code>9 5 8 2 7 1</code> → <code>1 2 5 7 8 9</code> em <strong>431 ciclos</strong> na placa física.</p>
+<figure class="prose-figure">
+<video controls="" muted="" playsinline="" poster="../../posts/mips-pipeline-verilog/img/de10_lite_antes_ordenar.jpg" preload="metadata">
+<source src="../../posts/mips-pipeline-verilog/img/de10_lite_sort.mp4" type="video/mp4"/>
+</video>
+<figcaption>Execução real do Bubble Sort na Terasic DE10-Lite: 9 5 8 2 7 1 → 1 2 5 7 8 9 em 431 ciclos (1,10×, sem áudio).</figcaption>
+</figure>
+<figure class="prose-figure"><a href="../../posts/mips-pipeline-verilog/img/de10_lite_antes_ordenar.jpg" rel="noopener noreferrer" target="_blank"><img alt="Placa Terasic DE10-Lite antes da ordenação exibindo o vetor inicial 9 5 8 2 7 1 nos displays HEX5..HEX0" loading="lazy" src="../../posts/mips-pipeline-verilog/img/de10_lite_antes_ordenar.jpg"/></a><figcaption>Placa Terasic DE10-Lite antes da ordenação exibindo o vetor inicial 9 5 8 2 7 1 nos displays HEX5..HEX0</figcaption></figure>
+<figure class="prose-figure"><a href="../../posts/mips-pipeline-verilog/img/de10_lite_depois_ordenar.jpg" rel="noopener noreferrer" target="_blank"><img alt="Placa Terasic DE10-Lite após a ordenação exibindo 1 2 5 7 8 9 com LEDR9 (done) aceso" loading="lazy" src="../../posts/mips-pipeline-verilog/img/de10_lite_depois_ordenar.jpg"/></a><figcaption>Placa Terasic DE10-Lite após a ordenação exibindo 1 2 5 7 8 9 com LEDR9 (done) aceso</figcaption></figure>
+<p>Para quem não possui a placa física, você pode <a href="../../posts/mips-pipeline-verilog/simulador/simulador_de10_lite.html" rel="noopener noreferrer" target="_blank">abrir o simulador interativo da DE10-Lite direto no navegador</a> — ele reproduz ciclo a ciclo os displays <code>HEX5..HEX0</code>, os LEDs <code>LEDR[9:0]</code> (<code>stall</code>, <code>flush</code>, <code>done</code>, <code>pc</code>) e o contador BCD a partir do trace real do RTL. Se quiser gerar novos traces ou testar vetores customizados (<code>VEC="9 8 6 4 2 0"</code>, <code>preset-lfsr</code>), o diretório <a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/simulacao" rel="noopener noreferrer" target="_blank"><code>simulacao/</code></a> executa <strong>100% o mesmo RTL e firmware da DE10-Lite</strong> (<code>de10_lite_top.v</code> + <code>sort_fpga_soc.bin</code>) usando apenas <code>iverilog</code> e a biblioteca padrão do Python 3 (sem <code>.venv</code>).</p>
+<hr/>
+<h2>6. Verificação e reprodutibilidade</h2>
+<ul>
+<li><strong>Regressão RTL e FPGA (<code>make test-all</code>):</strong> 14 bancadas unitárias/integração em <a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/tb" rel="noopener noreferrer" target="_blank"><code>tb/</code></a> (0 warnings no <code>iverilog -g2012 -Wall</code>) + 4 rodadas do SoC MMIO + 5 cenários do wrapper físico DE10-Lite.</li>
+<li><strong>Verificação formal SVA (<a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/formal_test" rel="noopener noreferrer" target="_blank"><code>formal_test/</code></a>):</strong> provada via <strong>Yosys / MiniSat (solver SAT)</strong> em <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/formal_test/formal_forwarding_unit.sv" rel="noopener noreferrer" target="_blank"><code>formal_forwarding_unit.sv</code></a> (5 propriedades: proteção de <code>$zero</code>, prioridade <code>EX/MEM &gt; MEM/WB</code>, dependência de <code>reg_write</code>, exclusão mútua e ausência de <code>2'b11</code>) e <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/formal_test/formal_top_control.sv" rel="noopener noreferrer" target="_blank"><code>formal_top_control.sv</code></a> (5 invariantes de barramento e controle).</li>
+<li><strong>Documentação viva:</strong> o <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/README.md" rel="noopener noreferrer" target="_blank"><code>README.md</code></a> resume os comandos de uso, enquanto <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/ARCHITECTURE.md" rel="noopener noreferrer" target="_blank"><code>ARCHITECTURE.md</code></a> detalha os 20 módulos e <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/AGENTS.md" rel="noopener noreferrer" target="_blank"><code>AGENTS.md</code></a> define as invariantes de compilação e testes do repositório.</li>
+</ul>
+<pre><code class="language-bash">make test-all                     # Regressão completa (14/14 núcleo + suíte FPGA)
+make benchmark                    # Comparativo Monociclo vs. Pipeline
+make -C pipeline_sem_hazard run   # Simula original, sort_nops e sort_reordenado
+make sim-web                      # Abre o simulador visual da DE10-Lite no navegador
+make fpga-build &amp;&amp; make fpga-pgm  # Síntese Quartus (71 pinos) e gravação na DE10-Lite
+</code></pre>
+<h3>Referências e links</h3>
+<ol>
+<li><strong>Repositório completo (MIT):</strong> <a href="https://github.com/josedercysilva/mips-cpu-verilog" rel="noopener noreferrer" target="_blank"><code>josedercysilva/mips-cpu-verilog</code></a></li>
+<li><strong>Guia técnico de arquitetura e tabela-verdade das 16 instruções:</strong> <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/ARCHITECTURE.md" rel="noopener noreferrer" target="_blank"><code>ARCHITECTURE.md</code></a></li>
+<li><strong>Simulador visual da DE10-Lite:</strong> <a href="../../posts/mips-pipeline-verilog/simulador/simulador_de10_lite.html" rel="noopener noreferrer" target="_blank">abrir ao vivo no navegador</a> ou gerar novos traces em <a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/simulacao" rel="noopener noreferrer" target="_blank"><code>simulacao/</code></a></li>
+<li><strong>Relatório técnico consolidado (IEEEtran PDF):</strong> <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/docs/relatorio/relatorio_entrega_final.pdf" rel="noopener noreferrer" target="_blank"><code>docs/relatorio/relatorio_entrega_final.pdf</code></a></li>
+<li><strong>Verificação formal SVA (Yosys/MiniSat):</strong> <a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/formal_test" rel="noopener noreferrer" target="_blank"><code>formal_test/</code></a></li>
+<li><strong>Pinagem e operação física na DE10-Lite:</strong> <a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/fpga/README.md" rel="noopener noreferrer" target="_blank"><code>fpga/README.md</code></a></li>
+</ol>
+
+      </div>
+    </article>
+  </main>
+
+  <!-- ==================== RODAPÉ ==================== -->
+  <footer>
+    <div class="container">
+      <p id="footer-text" data-i18n="footer.text">José Dercy • Construído com foco em simplicidade e conteúdo técnico.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/verilog.min.js"></script>
+  <script type="module" src="../../js/main.js?v=13"></script>
+</body>
+</html>

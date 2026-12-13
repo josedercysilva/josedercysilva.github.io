@@ -7,7 +7,7 @@
   <meta name="description" content="Arquivo cronológico completo de todos os artigos técnicos e relatórios de engenharia de José Dercy Vieira da Silva Filho (José Dercy Silva).">
   <meta name="author" content="José Dercy Vieira da Silva Filho (José Dercy Silva)">
   <link rel="canonical" href="https://josedercysilva.github.io/arquivo.html">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=10">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -65,7 +65,7 @@
         Arquivo Histórico
       </h1>
       <p id="archive-desc" style="color: var(--text-muted); font-size: 1.05rem;">
-        Carregando publicações...
+        Índice cronológico de todos os artigos técnicos, relatórios de arquitetura e notas de engenharia (2 publicações).
       </p>
     </div>
 
@@ -73,7 +73,27 @@
 
     <!-- Container agrupado por ano gerado via main.js -->
     <div id="archive-years-container">
-      <!-- Injetado via main.js -->
+        <div style="margin-bottom: 3rem;">
+          <h2 style="font-family: var(--font-mono); color: var(--accent); font-size: 1.3rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem;">
+            2026
+          </h2>
+          <div>
+          <a href="pt/mips-pipeline-verilog/" class="archive-row">
+            <div>
+              <span class="archive-row-title">MIPS 32-bits Pipeline de 5 Estágios em Verilog: Hazards, Síntese na FPGA MAX 10 e Quando Ele Perde para o Monociclo</span>
+              <div style="margin-top: 0.4rem; display: flex; gap: 0.4rem; flex-wrap: wrap;"><span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#verilog</span><span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#mips</span><span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#fpga</span><span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#arquitetura</span><span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#rtl</span></div>
+            </div>
+            <span class="archive-row-date">13 de dez.</span>
+          </a>
+          <a href="pt/cent-runtime/" class="archive-row">
+            <div>
+              <span class="archive-row-title">cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT)</span>
+              <div style="margin-top: 0.4rem; display: flex; gap: 0.4rem; flex-wrap: wrap;"><span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#c++17</span><span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#pim</span><span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#cxl</span><span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#llm</span><span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#pytorch</span></div>
+            </div>
+            <span class="archive-row-date">19 de nov.</span>
+          </a>
+          </div>
+        </div>
     </div>
   </main>
 
@@ -86,6 +106,6 @@
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script type="module" src="js/main.js?v=7"></script>
+  <script type="module" src="js/main.js?v=13"></script>
 </body>
 </html>

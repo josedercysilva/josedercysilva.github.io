@@ -1,23 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://josedercysilva.github.io/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://josedercysilva.github.io/sobre.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/sobre.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/about/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://josedercysilva.github.io/en/about/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/sobre.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/about/"/>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://josedercysilva.github.io/arquivo.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://josedercysilva.github.io/post.html?slug=cent-runtime</loc>
+    <loc>https://josedercysilva.github.io/pt/mips-pipeline-verilog/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/mips-pipeline-verilog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/mips-pipeline-verilog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/mips-pipeline-verilog/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://josedercysilva.github.io/en/mips-pipeline-verilog/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/mips-pipeline-verilog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/mips-pipeline-verilog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/mips-pipeline-verilog/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://josedercysilva.github.io/pt/cent-runtime/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/cent-runtime/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/cent-runtime/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/cent-runtime/"/>
     <lastmod>2026-11-19</lastmod>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://josedercysilva.github.io/en/cent-runtime/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/cent-runtime/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/cent-runtime/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/cent-runtime/"/>
+    <lastmod>2026-11-19</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://josedercysilva.github.io/posts/mips-pipeline-verilog/simulador/simulador_de10_lite.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.7</priority>
   </url>
 </urlset>

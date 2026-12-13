@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador DE10-Lite — MIPS Pipeline ao Vivo</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #131b2e;
+      --panel-border: #253352;
+      --pcb: #0b4f3a;
+      --pcb-dark: #073828;
+      --pcb-border: #177859;
+      --text: #e6edf7;
+      --muted: #90a2c0;
+      --accent: #38bdf8;
+      --led-on: #ff2d2d;
+      --led-off: #2e1214;
+      --seg-on: #ff2b2b;
+      --seg-off: #211013;
+      --gold: #f59e0b;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #152038 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 14px 20px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.2px;
+    }
+
+    header p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: #0d1424;
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .board-card, .side-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* PCB Terasic DE10-Lite */
+    .pcb {
+      background: linear-gradient(160deg, var(--pcb) 0%, var(--pcb-dark) 100%);
+      border: 2px solid var(--pcb-border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45), 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .pcb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: #b8e8d6;
+      letter-spacing: 1px;
+    }
+
+    .fpga-chip {
+      background: #171a20;
+      border: 2px solid #414854;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    /* 6 Displays de 7 Segmentos */
+    .hex-bank {
+      background: #0b0d12;
+      border: 2px solid #262b36;
+      border-radius: 10px;
+      padding: 14px 12px 10px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .hex-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hex-unit svg {
+      width: 100%;
+      max-width: 82px;
+      height: auto;
+      display: block;
+    }
+
+    .seg {
+      fill: var(--seg-off);
+      transition: fill 0.05s linear, filter 0.05s linear;
+    }
+
+    .seg.on {
+      fill: var(--seg-on);
+      filter: drop-shadow(0 0 6px rgba(255, 43, 43, 0.85));
+    }
+
+    .hex-label {
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    /* LEDs Vermelhos LEDR[9:0] */
+    .led-bank {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+
+    .led-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .led-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--led-off);
+      border: 1px solid #4b1b1e;
+      transition: background 0.06s, box-shadow 0.06s;
+    }
+
+    .led-dot.on {
+      background: var(--led-on);
+      box-shadow: 0 0 10px rgba(255, 45, 45, 0.95), 0 0 20px rgba(255, 45, 45, 0.55);
+      border-color: #ff9c9c;
+    }
+
+    .led-name {
+      font-family: monospace;
+      font-size: 0.64rem;
+      color: #d6f5e8;
+      line-height: 1.1;
+    }
+
+    /* Chaves e Botoes da Placa */
+    .io-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.24);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .sw-group, .key-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #3b4f6e;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.05s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover { background: #293852; border-color: var(--accent); }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: #0284c7; border-color: #38bdf8; }
+    .btn.primary:hover { background: #0369a1; }
+    .btn.active-sw { background: #15803d; border-color: #4ade80; }
+    .btn.warn { background: #7f1d1d; border-color: #ef4444; }
+
+    select {
+      background: #0d1424;
+      color: var(--text);
+      border: 1px solid #3b4f6e;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    /* Timeline Scrubber */
+    .timeline-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .timeline-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Painel Lateral */
+    .section-title {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .xray-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .xray-box {
+      background: #0d1424;
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .xray-box .lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .xray-box .val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #0d1424;
+      border: 1px solid var(--panel-border);
+      color: #64748b;
+    }
+
+    .badge.on-stall { background: rgba(245, 158, 11, 0.16); border-color: var(--gold); color: #fcd34d; }
+    .badge.on-flush { background: rgba(239, 68, 68, 0.18); border-color: #ef4444; color: #fca5a5; }
+    .badge.on-fwd   { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: #7dd3fc; }
+    .badge.on-done  { background: rgba(34, 197, 94, 0.18); border-color: var(--ok); color: #86efac; }
+
+    .history-list {
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .hist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #0d1424;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .hist-item:hover { border-color: var(--accent); background: #162038; }
+    .hist-item.current { border-color: var(--ok); background: rgba(34, 197, 94, 0.12); }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #1e293b;
+      color: var(--muted);
+    }
+
+    .tag.sort { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Simulador Terasic DE10-Lite — MIPS Pipeline 5 Estágios</h1>
+        <p id="subtitle">Carregando trace RTL real...</p>
+      </div>
+      <div class="stats-row" id="statsRow"></div>
+    </header>
+
+    <section class="board-card">
+      <div class="pcb">
+        <div class="pcb-header">
+          <span>TERASIC DE10-LITE • INTEL MAX 10 (10M50DAF484C7G)</span>
+          <div class="fpga-chip">MIPS PIPELINE</div>
+        </div>
+
+        <div class="hex-bank" id="hexBank"></div>
+        <div class="led-bank" id="ledBank"></div>
+
+        <div class="io-row">
+          <div class="key-group">
+            <button class="btn warn" id="btnReset" title="KEY[0]: Reset">KEY[0] Reset</button>
+            <button class="btn" id="btnStep" title="KEY[1]: Avançar 1 ciclo">KEY[1] Step (+1)</button>
+            <button class="btn" id="btnPrevSwap">◀ Swap Ant.</button>
+            <button class="btn" id="btnNextSwap">Próx. Swap ▶</button>
+          </div>
+          <div class="sw-group">
+            <button class="btn primary" id="btnRun">SW[0]: RUN</button>
+            <select id="speedSel" title="SW[2:1]: Velocidade do clock">
+              <option value="2.98">SW[2:1]=01: ~3 Hz (2,98 Hz — câmera lenta)</option>
+              <option value="23.84" selected>SW[2:1]=10: ~24 Hz (23,84 Hz — ideal vídeo)</option>
+              <option value="60">SW[2:1]=11: 25 MHz (preview rápido 60 Hz)</option>
+            </select>
+            <button class="btn" id="btnSw9" title="SW[9]: Alternar Vetor / Ciclos">SW[9]: Vetor</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-box">
+        <div class="timeline-top">
+          <span id="cycleLabel">Ciclo: 0 / 0</span>
+          <span id="vecLabel">Vetor: [ - ]</span>
+        </div>
+        <input type="range" id="scrubber" min="0" max="0" value="0" />
+      </div>
+    </section>
+
+    <aside class="side-card">
+      <div>
+        <h2 class="section-title">Raio-X do Pipeline (RTL Real)</h2>
+        <div class="xray-grid">
+          <div class="xray-box">
+            <div class="lbl">PC (Estágio IF)</div>
+            <div class="val" id="xrayPc">0x00000000</div>
+          </div>
+          <div class="xray-box">
+            <div class="lbl">Instrução em IF</div>
+            <div class="val" id="xrayIf">-</div>
+          </div>
+          <div class="xray-box">
+            <div class="lbl">Instrução em ID</div>
+            <div class="val" id="xrayId">-</div>
+          </div>
+          <div class="xray-box">
+            <div class="lbl">Escrita RAM (sw)</div>
+            <div class="val" id="xrayRam">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Sinais de Controle &amp; Perigos</h2>
+        <div class="badges">
+          <span class="badge" id="bdgStall">STALL Load-Use</span>
+          <span class="badge" id="bdgFlushIf">FLUSH IF/ID</span>
+          <span class="badge" id="bdgFlushEx">FLUSH ID/EX</span>
+          <span class="badge" id="bdgFwdA">FWD_A: 00</span>
+          <span class="badge" id="bdgFwdB">FWD_B: 00</span>
+          <span class="badge" id="bdgDone">DONE (LEDR[9])</span>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Linha do Tempo de Escritas / Swaps</h2>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="trace_data.js"></script>
+  <script>
+    (function () {
+      const trace = window.MIPS_FPGA_TRACE;
+      if (!trace || !trace.frames || trace.frames.length === 0) {
+        document.getElementById("subtitle").textContent =
+          "Erro: trace_data.js nao encontrado. Execute make -C simulacao run";
+        return;
+      }
+
+      const frames = trace.frames;
+      const meta = trace.meta;
+      const events = trace.vec_events || [];
+
+      let idx = 0;
+      let playing = false;
+      let showCycles = false;
+      let timerId = null;
+
+      // Mapeamento 7-seg ativo-baixo: {dp(7), g(6), f(5), e(4), d(3), c(2), b(1), a(0)}
+      const SEG_DIGITS = [
+        0xC0, 0xF9, 0xA4, 0xB0, 0x99, 0x92, 0x82, 0xF8, 0x80, 0x90
+      ];
+
+      const LED_NAMES = [
+        "LEDR9\nDONE", "LEDR8\nRAM_WR", "LEDR7\nSTALL", "LEDR6\nFLUSH",
+        "LEDR5\nRUN", "LEDR4\nPC[6]", "LEDR3\nPC[5]", "LEDR2\nPC[4]",
+        "LEDR1\nPC[3]", "LEDR0\nPC[2]"
+      ];
+
+      function buildHexBank() {
+        const bank = document.getElementById("hexBank");
+        bank.innerHTML = "";
+        for (let d = 5; d >= 0; d--) {
+          const unit = document.createElement("div");
+          unit.className = "hex-unit";
+          unit.innerHTML = `
+            <svg viewBox="0 0 80 120" id="svgHex${d}">
+              <polygon class="seg" data-bit="0" points="16,10 60,10 53,19 23,19" />
+              <polygon class="seg" data-bit="1" points="62,12 69,20 65,55 57,50 55,21" />
+              <polygon class="seg" data-bit="2" points="64,62 60,99 52,106 49,96 53,66" />
+              <polygon class="seg" data-bit="3" points="15,109 50,109 47,100 22,100" />
+              <polygon class="seg" data-bit="4" points="12,106 7,98 11,62 19,66 16,96" />
+              <polygon class="seg" data-bit="5" points="13,55 16,19 23,21 20,50" />
+              <polygon class="seg" data-bit="6" points="16,58 23,53 54,53 60,58 53,63 22,63" />
+              <circle class="seg" data-bit="7" cx="71" cy="107" r="5" />
+            </svg>
+            <div class="hex-label">HEX${d} (v[${5 - d}])</div>
+          `;
+          bank.appendChild(unit);
+        }
+      }
+
+      function buildLedBank() {
+        const bank = document.getElementById("ledBank");
+        bank.innerHTML = "";
+        for (let b = 9; b >= 0; b--) {
+          const item = document.createElement("div");
+          item.className = "led-item";
+          item.innerHTML = `
+            <div class="led-dot" id="ledDot${b}"></div>
+            <div class="led-name">${LED_NAMES[9 - b].replace("\n", "<br>")}</div>
+          `;
+          bank.appendChild(item);
+        }
+      }
+
+      function buildStats() {
+        const modeTag = meta.sw3_mode ? ` • ${meta.sw3_mode}` : "";
+        document.getElementById("subtitle").textContent =
+          `${meta.board}${modeTag} • [${meta.initial_vector.join(" ")}] → [${meta.sorted_vector.join(" ")}]`;
+        const bcdLabel = meta.bcd_cycles !== undefined ? meta.bcd_cycles : meta.total_cycles;
+        document.getElementById("statsRow").innerHTML = `
+          <div class="stat-pill">Ciclos BCD: <strong>${bcdLabel}</strong></div>
+          <div class="stat-pill">Swaps: <strong>${meta.swaps}</strong></div>
+          <div class="stat-pill">Stalls: <strong>${meta.stalls}</strong></div>
+          <div class="stat-pill">Flushes: <strong>${meta.flushes}</strong></div>
+          <div class="stat-pill">Forwardings: <strong>${meta.forwardings}</strong></div>
+        `;
+      }
+
+      function buildHistory() {
+        const list = document.getElementById("historyList");
+        list.innerHTML = "";
+        events.forEach((ev) => {
+          const div = document.createElement("div");
+          div.className = "hist-item";
+          div.dataset.cycle = ev.cycle;
+          div.innerHTML = `
+            <span>c=${String(ev.cycle).padStart(3, "0")} | [ ${ev.vector.join("  ")} ]</span>
+            <span class="tag ${ev.phase}">${ev.phase === "sort" ? "SWAP/RAM" : "INIT"}</span>
+          `;
+          div.addEventListener("click", () => {
+            stopPlay();
+            setFrame(ev.cycle);
+          });
+          list.appendChild(div);
+        });
+      }
+
+      function paintHex(hexIndex, byteVal) {
+        const svg = document.getElementById(`svgHex${hexIndex}`);
+        svg.querySelectorAll(".seg").forEach((el) => {
+          const bit = Number(el.dataset.bit);
+          const isOn = ((byteVal >> bit) & 1) === 0; // ativo-baixo
+          el.classList.toggle("on", isOn);
+        });
+      }
+
+      function cycleToBytes(cyc) {
+        const str = String(Math.max(0, cyc)).padStart(6, "0").slice(-6);
+        let leadingZero = true;
+        return Array.from(str).map((ch, idxPos) => {
+          const digit = Number(ch);
+          if (idxPos < 5 && leadingZero && digit === 0) {
+            return 0xFF; // blank ativo-baixo (espelha blank5..blank1 de de10_lite_top.v)
+          }
+          leadingZero = false;
+          return SEG_DIGITS[digit];
+        });
+      }
+
+      function setFrame(newIdx) {
+        idx = Math.max(0, Math.min(frames.length - 1, newIdx));
+        const f = frames[idx];
+        const bcdNow = f.bcd !== undefined ? f.bcd : f.cycle;
+        const bcdTotal = meta.bcd_cycles !== undefined ? meta.bcd_cycles : frames[frames.length - 1].cycle;
+        document.getElementById("scrubber").value = idx;
+        document.getElementById("cycleLabel").textContent =
+          `Ciclo BCD: ${bcdNow} / ${bcdTotal} (frame ${f.cycle})`;
+        document.getElementById("vecLabel").textContent =
+          `Vetor: [ ${f.vec.join("  ")} ]`;
+
+        const bytes = showCycles ? cycleToBytes(bcdNow) : f.hex;
+        for (let i = 0; i < 6; i++) {
+          paintHex(5 - i, bytes[i]);
+        }
+
+        for (let b = 0; b < 10; b++) {
+          const on = ((f.ledr >> b) & 1) === 1;
+          document.getElementById(`ledDot${b}`).classList.toggle("on", on);
+        }
+
+        document.getElementById("xrayPc").textContent = f.pc;
+        document.getElementById("xrayIf").textContent = f.if_asm || "-";
+        document.getElementById("xrayId").textContent = f.id_asm || "-";
+        document.getElementById("xrayRam").textContent =
+          f.ram_wr ? `ram[${f.wr_idx >= 0 ? f.wr_idx : "?"}] <- ${f.wr_val}` : "inativa";
+
+        document.getElementById("bdgStall").className =
+          "badge" + (f.stall ? " on-stall" : "");
+        document.getElementById("bdgFlushIf").className =
+          "badge" + (f.if_id_flush ? " on-flush" : "");
+        document.getElementById("bdgFlushEx").className =
+          "badge" + (f.id_ex_flush ? " on-flush" : "");
+        document.getElementById("bdgFwdA").textContent =
+          `FWD_A: ${f.fwd_a.toString(2).padStart(2, "0")}`;
+        document.getElementById("bdgFwdA").className =
+          "badge" + (f.fwd_a ? " on-fwd" : "");
+        document.getElementById("bdgFwdB").textContent =
+          `FWD_B: ${f.fwd_b.toString(2).padStart(2, "0")}`;
+        document.getElementById("bdgFwdB").className =
+          "badge" + (f.fwd_b ? " on-fwd" : "");
+        document.getElementById("bdgDone").className =
+          "badge" + (f.done ? " on-done" : "");
+
+        document.querySelectorAll(".hist-item").forEach((el) => {
+          el.classList.toggle("current", Number(el.dataset.cycle) === f.cycle);
+        });
+      }
+
+      function startPlay() {
+        if (idx >= frames.length - 1) idx = 0;
+        playing = true;
+        const btn = document.getElementById("btnRun");
+        btn.textContent = "SW[0]: PAUSE";
+        btn.classList.add("active-sw");
+        scheduleNext();
+      }
+
+      function stopPlay() {
+        playing = false;
+        if (timerId !== null) clearTimeout(timerId);
+        timerId = null;
+        const btn = document.getElementById("btnRun");
+        btn.textContent = "SW[0]: RUN";
+        btn.classList.remove("active-sw");
+      }
+
+      function scheduleNext() {
+        if (!playing) return;
+        const fps = Number(document.getElementById("speedSel").value);
+        timerId = setTimeout(() => {
+          if (!playing) return;
+          if (idx < frames.length - 1) {
+            setFrame(idx + 1);
+            scheduleNext();
+          } else {
+            stopPlay();
+          }
+        }, Math.round(1000 / fps));
+      }
+
+      buildHexBank();
+      buildLedBank();
+      buildStats();
+      buildHistory();
+
+      const scrubber = document.getElementById("scrubber");
+      scrubber.max = frames.length - 1;
+      scrubber.addEventListener("input", (e) => {
+        stopPlay();
+        setFrame(Number(e.target.value));
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        stopPlay();
+        setFrame(0);
+      });
+
+      document.getElementById("btnStep").addEventListener("click", () => {
+        stopPlay();
+        setFrame(idx + 1);
+      });
+
+      document.getElementById("btnRun").addEventListener("click", () => {
+        if (playing) stopPlay(); else startPlay();
+      });
+
+      document.getElementById("speedSel").addEventListener("change", () => {
+        if (playing) {
+          clearTimeout(timerId);
+          scheduleNext();
+        }
+      });
+
+      document.getElementById("btnSw9").addEventListener("click", () => {
+        showCycles = !showCycles;
+        const btn = document.getElementById("btnSw9");
+        btn.textContent = showCycles ? "SW[9]: Ciclos" : "SW[9]: Vetor";
+        btn.classList.toggle("active-sw", showCycles);
+        setFrame(idx);
+      });
+
+      document.getElementById("btnNextSwap").addEventListener("click", () => {
+        stopPlay();
+        const next = events.find((ev) => ev.cycle > frames[idx].cycle);
+        if (next) setFrame(next.cycle);
+      });
+
+      document.getElementById("btnPrevSwap").addEventListener("click", () => {
+        stopPlay();
+        const prev = [...events].reverse().find((ev) => ev.cycle < frames[idx].cycle);
+        if (prev) setFrame(prev.cycle);
+      });
+
+      setFrame(0);
+    })();
+  </script>
+</body>
+</html>
