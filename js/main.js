@@ -1,4 +1,4 @@
-import { POSTS } from './posts-data.js?v=6';
+import { POSTS } from './posts-data.js?v=9';
 import { UI } from './i18n.js?v=6';
 
 /* =========================================================
@@ -117,6 +117,7 @@ function parseMarkdownFallback(text) {
   html = html.replace(/\*\*([^*]+)\*\*/gim, '<strong>$1</strong>');
   html = html.replace(/\*([^*]+)\*/gim, '<em>$1</em>');
   html = html.replace(/`([^`]+)`/gim, '<code>$1</code>');
+  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/gim, '<img src="$2" alt="$1">');
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 
   return html.split(/\n\n+/).map((p) => {
@@ -127,6 +128,7 @@ function parseMarkdownFallback(text) {
       trimmed.startsWith('<pre') ||
       trimmed.startsWith('<ul') ||
       trimmed.startsWith('<blockquote') ||
+      trimmed.startsWith('<figure') ||
       trimmed.startsWith('<hr')
     ) {
       return trimmed;
@@ -148,14 +150,89 @@ function aplicarSyntaxHighlight(container) {
   const blocos = container.querySelectorAll('pre code');
   blocos.forEach((bloco) => {
     const classes = Array.from(bloco.classList);
-    const hasLang = classes.some((c) => c.startsWith('language-'));
+    const langClass = classes.find((c) => c.startsWith('language-'));
+    const lang = langClass ? langClass.slice('language-'.length) : '';
     const isPlainText =
-      !hasLang ||
-      bloco.classList.contains('language-text') ||
-      bloco.classList.contains('language-plaintext') ||
-      bloco.classList.contains('language-ascii');
+      !lang ||
+      lang === 'text' ||
+      lang === 'plaintext' ||
+      lang === 'ascii';
     if (isPlainText) return;
-    window.hljs.highlightElement(bloco);
+    if (typeof window.hljs.getLanguage === 'function' && !window.hljs.getLanguage(lang)) return;
+    try {
+      window.hljs.highlightElement(bloco);
+    } catch {}
+  });
+}
+
+function resolverImagensRelativas(container, filePath) {
+  if (!container || !filePath) return;
+  const idx = filePath.lastIndexOf('/');
+  const baseDir = idx >= 0 ? filePath.slice(0, idx + 1) : '';
+  const isAbsoluteOrSpecial = /^(?:[a-z][a-z0-9+.-]*:|\/\/|\/|#)/i;
+
+  container.querySelectorAll('a[href]').forEach((a) => {
+    const rawHref = (a.getAttribute('href') || '').trim();
+    if (!rawHref || isAbsoluteOrSpecial.test(rawHref)) return;
+    if (baseDir && rawHref.startsWith(baseDir)) return;
+    const resolvedHref = baseDir + rawHref.replace(/^\.\//, '');
+    a.setAttribute('href', resolvedHref);
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener noreferrer');
+  });
+
+  const resolverAtributoRelativo = (el, attr) => {
+    const raw = (el.getAttribute(attr) || '').trim();
+    if (!raw || isAbsoluteOrSpecial.test(raw)) return;
+    if (baseDir && raw.startsWith(baseDir)) return;
+    el.setAttribute(attr, baseDir + raw.replace(/^\.\//, ''));
+  };
+
+  container.querySelectorAll('video').forEach((video) => {
+    resolverAtributoRelativo(video, 'src');
+    resolverAtributoRelativo(video, 'poster');
+  });
+  container.querySelectorAll('source[src]').forEach((source) => {
+    resolverAtributoRelativo(source, 'src');
+  });
+
+  container.querySelectorAll('img[src]').forEach((img) => {
+    const rawSrc = (img.getAttribute('src') || '').trim();
+    const resolvedSrc = (!rawSrc || isAbsoluteOrSpecial.test(rawSrc))
+      ? rawSrc
+      : baseDir + rawSrc.replace(/^\.\//, '');
+
+    if (resolvedSrc !== rawSrc) {
+      img.setAttribute('src', resolvedSrc);
+    }
+    img.setAttribute('loading', 'lazy');
+
+    const parent = img.parentElement;
+    if (parent && parent.tagName === 'P' && parent.children.length === 1) {
+      const hasNonWhitespaceText = Array.from(parent.childNodes).some(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== ''
+      );
+      if (!hasNonWhitespaceText) {
+        const figure = document.createElement('figure');
+        figure.className = 'prose-figure';
+
+        const link = document.createElement('a');
+        link.href = resolvedSrc;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.appendChild(img);
+        figure.appendChild(link);
+
+        const altText = (img.getAttribute('alt') || '').trim();
+        if (altText) {
+          const figcaption = document.createElement('figcaption');
+          figcaption.textContent = altText;
+          figure.appendChild(figcaption);
+        }
+
+        parent.replaceWith(figure);
+      }
+    }
   });
 }
 
@@ -163,10 +240,14 @@ async function carregarMarkdownNoElemento(filePath, targetEl, loadingText = 'Car
   if (!targetEl) return;
   try {
     targetEl.innerHTML = `<p style="color: var(--text-muted); font-family: var(--font-mono);">${loadingText}</p>`;
-    const res = await fetch(filePath);
+    const res = await fetch(filePath, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const markdown = await res.text();
-    targetEl.innerHTML = renderMarkdown(markdown);
+    const tpl = document.createElement('template');
+    tpl.innerHTML = renderMarkdown(markdown);
+    resolverImagensRelativas(tpl.content, filePath);
+    targetEl.innerHTML = '';
+    targetEl.appendChild(tpl.content);
     aplicarSyntaxHighlight(targetEl);
   } catch (err) {
     console.error('Erro ao carregar Markdown:', err);
@@ -249,8 +330,9 @@ function renderizarHome() {
         ? `<div class="post-tags">${post.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}</div>`
         : '';
 
+      const targetLang = post[currentLang] ? currentLang : 'pt';
       return `
-        <a href="post.html?slug=${encodeURIComponent(post.slug)}" class="post-card">
+        <a href="${targetLang}/${encodeURIComponent(post.slug)}/" class="post-card">
           <div class="post-card-date">${dataFormatada}</div>
           <div class="post-card-title">${info.title}</div>
           <div class="post-card-desc">${info.description}</div>
@@ -264,6 +346,12 @@ function renderizarHome() {
   if (elArchiveBtn) {
     elArchiveBtn.textContent = t['archive.btn'].replace('{count}', String(postsOrdenados.length));
   }
+
+  const aboutHref = currentLang === 'en' ? 'en/about/' : 'sobre.html';
+  const navAbout = document.getElementById('nav-about');
+  if (navAbout) navAbout.setAttribute('href', aboutHref);
+  const heroAbout = document.querySelector('.hero-about-card');
+  if (heroAbout) heroAbout.setAttribute('href', aboutHref);
 }
 
 function renderizarArquivo() {
@@ -303,8 +391,9 @@ function renderizarArquivo() {
              </div>`
           : '';
 
+        const targetLang = post[currentLang] ? currentLang : 'pt';
         return `
-          <a href="post.html?slug=${encodeURIComponent(post.slug)}" class="archive-row">
+          <a href="${targetLang}/${encodeURIComponent(post.slug)}/" class="archive-row">
             <div>
               <span class="archive-row-title">${info.title}</span>
               ${tagsHtml}
@@ -326,6 +415,9 @@ function renderizarArquivo() {
       `;
     }).join('');
   }
+
+  const navAbout = document.getElementById('nav-about');
+  if (navAbout) navAbout.setAttribute('href', currentLang === 'en' ? 'en/about/' : 'sobre.html');
 }
 
 async function renderizarPost() {
@@ -338,11 +430,16 @@ async function renderizarPost() {
   const outroIdioma = currentLang === 'pt' ? 'en' : 'pt';
   const elNotice = document.getElementById('post-translation-btn');
   if (elNotice) {
-    elNotice.textContent = `${t['post.translationNotice']} →`;
-    elNotice.onclick = (e) => {
-      e.preventDefault();
-      setIdioma(outroIdioma);
-    };
+    if (post && post[outroIdioma]) {
+      elNotice.style.display = '';
+      elNotice.textContent = `${t['post.translationNotice']} →`;
+      elNotice.onclick = (e) => {
+        e.preventDefault();
+        setIdioma(outroIdioma);
+      };
+    } else {
+      elNotice.style.display = 'none';
+    }
   }
 
   const elDate = document.getElementById('post-date');
@@ -350,6 +447,12 @@ async function renderizarPost() {
   const elDesc = document.getElementById('post-desc');
   const elTags = document.getElementById('post-tags');
   const elBody = document.getElementById('post-body');
+
+  if (post) {
+    const targetLang = post[currentLang] ? currentLang : 'pt';
+    window.location.replace(`${targetLang}/${encodeURIComponent(post.slug)}/`);
+    return;
+  }
 
   if (!post) {
     if (elDate) elDate.textContent = '404';
@@ -403,7 +506,7 @@ async function renderizarSobre() {
   document.title = `${t['about.title']} | José Dercy`;
 
   await carregarMarkdownNoElemento(
-    `posts/${currentLang}/sobre.md`,
+    `posts/sobre/${currentLang}.md`,
     document.getElementById('about-body'),
     'Carregando...'
   );
@@ -436,9 +539,9 @@ function atualizarNavAtiva() {
 
   if (path.includes('arquivo.html')) {
     if (navArchive) navArchive.classList.add('active');
-  } else if (path.includes('sobre.html')) {
+  } else if (path.includes('sobre.html') || path.includes('/en/about/')) {
     if (navAbout) navAbout.classList.add('active');
-  } else if (!path.includes('post.html')) {
+  } else if (!path.includes('post.html') && !path.includes('/pt/') && !path.includes('/en/')) {
     if (navHome) navHome.classList.add('active');
   }
 }
@@ -447,6 +550,11 @@ function atualizarNavAtiva() {
    INICIALIZAÇÃO NO CARREGAMENTO DA PÁGINA
    ========================================================= */
 document.addEventListener('DOMContentLoaded', () => {
+  const staticPage = document.body.dataset.staticPage;
+  if (staticPage) {
+    currentLang = document.body.dataset.pageLang || currentLang;
+  }
+
   aplicarTema(currentTheme);
   aplicarIdiomaDocumento();
 
@@ -457,14 +565,48 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const navigateStaticLang = (targetLang) => {
+    if (targetLang === currentLang) return;
+    localStorage.setItem('idioma', targetLang);
+    const altUrl = document.body.dataset.altUrl;
+    if (altUrl) {
+      window.location.href = altUrl;
+    }
+  };
+
   const btnPt = document.getElementById('btn-lang-pt');
-  if (btnPt) btnPt.addEventListener('click', () => setIdioma('pt'));
+  if (btnPt) {
+    btnPt.addEventListener('click', () => {
+      if (staticPage) navigateStaticLang('pt');
+      else setIdioma('pt');
+    });
+  }
 
   const btnEn = document.getElementById('btn-lang-en');
-  if (btnEn) btnEn.addEventListener('click', () => setIdioma('en'));
+  if (btnEn) {
+    btnEn.addEventListener('click', () => {
+      if (staticPage) navigateStaticLang('en');
+      else setIdioma('en');
+    });
+  }
 
   atualizarBotoesIdioma();
   atualizarNavAtiva();
+
+  if (staticPage) {
+    const outroIdioma = currentLang === 'pt' ? 'en' : 'pt';
+    const altBtn = document.getElementById('post-translation-btn') || document.getElementById('about-translation-btn');
+    if (altBtn) {
+      altBtn.addEventListener('click', (e) => {
+        if (document.body.dataset.altUrl) {
+          e.preventDefault();
+          navigateStaticLang(outroIdioma);
+        }
+      });
+    }
+    aplicarSyntaxHighlight(document.getElementById('post-body') || document.getElementById('about-body'));
+    return;
+  }
 
   const navBrand = document.getElementById('nav-brand');
   const secPublicacoes = document.getElementById('publicacoes');
