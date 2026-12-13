@@ -49,5 +49,8 @@ Sempre tive curiosidade de abrir a "caixa-preta" das ferramentas que uso no dia 
 Links diretos para código, trajetória profissional e contato:
 
 - **GitHub:** [github.com/josedercysilva](https://github.com/josedercysilva)
-- **LinkedIn:** [linkedin.com/in/josedercysilva](https://linkedin.com/in/josedercysilva)
+- **LinkedIn:** [linkedin.com/in/josedercysilva](https://www.linkedin.com/in/josedercysilva)
+- **TabNews:** [tabnews.com.br/josedercysilva](https://www.tabnews.com.br/josedercysilva)
+- **DEV Community:** [dev.to/josedercysilva](https://dev.to/josedercysilva)
+- **Currículo Lattes:** [lattes.cnpq.br/9814091576022006](https://lattes.cnpq.br/9814091576022006)
 - **E-mail:** [josedercysilva@gmail.com](mailto:josedercysilva@gmail.com)

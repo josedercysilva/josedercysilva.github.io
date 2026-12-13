@@ -49,5 +49,8 @@ I've always liked opening the "black box" of the tools I use every day: beyond b
 Direct links for code, background, and contact:
 
 - **GitHub:** [github.com/josedercysilva](https://github.com/josedercysilva)
-- **LinkedIn:** [linkedin.com/in/josedercysilva](https://linkedin.com/in/josedercysilva)
+- **LinkedIn:** [linkedin.com/in/josedercysilva](https://www.linkedin.com/in/josedercysilva)
+- **TabNews:** [tabnews.com.br/josedercysilva](https://www.tabnews.com.br/josedercysilva)
+- **DEV Community:** [dev.to/josedercysilva](https://dev.to/josedercysilva)
+- **Lattes CV:** [lattes.cnpq.br/9814091576022006](https://lattes.cnpq.br/9814091576022006)
 - **Email:** [josedercysilva@gmail.com](mailto:josedercysilva@gmail.com)

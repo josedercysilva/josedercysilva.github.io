@@ -27,7 +27,15 @@ SAME_AS = [
     "https://www.tabnews.com.br/josedercysilva",
     "https://dev.to/josedercysilva",
     "https://news.ycombinator.com/user?id=josedercysilva",
+    "https://lattes.cnpq.br/9814091576022006",
 ]
+
+
+def _normalize_profile_url(url: str) -> str:
+    return re.sub(r"^https?://(?:www\.)?", "", url.strip().rstrip("/").lower())
+
+
+PROFILE_URLS = {_normalize_profile_url(u) for u in SAME_AS}
 
 PT_MONTHS_LONG = [
     "", "janeiro", "fevereiro", "março", "abril", "maio", "junho",
@@ -103,7 +111,10 @@ def render_markdown(md_path: Path, source_dir: str, root_prefix: str) -> str:
         if not href or SPECIAL_URL_RE.match(href):
             if href.startswith(("http://", "https://")):
                 a["target"] = "_blank"
-                a["rel"] = "noopener noreferrer"
+                if _normalize_profile_url(href) in PROFILE_URLS:
+                    a["rel"] = "me noopener noreferrer"
+                else:
+                    a["rel"] = "noopener noreferrer"
             continue
         a["href"] = resolve_rel(href, source_dir, root_prefix)
         a["target"] = "_blank"
