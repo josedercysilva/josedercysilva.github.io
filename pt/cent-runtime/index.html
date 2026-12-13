@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT) | José Dercy</title>
+  <meta name="description" content="Relatório técnico da implementação de um runtime em C++17 com C ABI nativa para despachar operações GEMV do Llama-2 7B em GDDR6-AiM via CXL 3.0.">
+  <meta name="author" content="José Dercy Vieira da Silva Filho (José Dercy Silva)">
+  <meta name="keywords" content="c++17, pim, cxl, llm, pytorch">
+  <link rel="canonical" href="https://josedercysilva.github.io/pt/cent-runtime/">
+  <link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/cent-runtime/">
+  <link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/cent-runtime/">
+  <link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/cent-runtime/">
+  <link rel="alternate" type="application/rss+xml" title="José Dercy RSS Feed" href="https://josedercysilva.github.io/feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="José Dercy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT)">
+  <meta property="og:description" content="Relatório técnico da implementação de um runtime em C++17 com C ABI nativa para despachar operações GEMV do Llama-2 7B em GDDR6-AiM via CXL 3.0.">
+  <meta property="og:url" content="https://josedercysilva.github.io/pt/cent-runtime/">
+  <meta property="og:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
+  <meta property="article:published_time" content="2026-11-19">
+  <meta property="article:author" content="José Dercy Vieira da Silva Filho">
+  <meta property="article:tag" content="c++17">
+  <meta property="article:tag" content="pim">
+  <meta property="article:tag" content="cxl">
+  <meta property="article:tag" content="llm">
+  <meta property="article:tag" content="pytorch">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT)">
+  <meta name="twitter:description" content="Relatório técnico da implementação de um runtime em C++17 com C ABI nativa para despachar operações GEMV do Llama-2 7B em GDDR6-AiM via CXL 3.0.">
+  <meta name="twitter:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT)",
+  "description": "Relatório técnico da implementação de um runtime em C++17 com C ABI nativa para despachar operações GEMV do Llama-2 7B em GDDR6-AiM via CXL 3.0.",
+  "inLanguage": "pt-BR",
+  "datePublished": "2026-11-19",
+  "dateModified": "2026-11-19",
+  "url": "https://josedercysilva.github.io/pt/cent-runtime/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://josedercysilva.github.io/pt/cent-runtime/"
+  },
+  "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+  "keywords": "c++17, pim, cxl, llm, pytorch",
+  "author": {
+    "@type": "Person",
+    "name": "José Dercy",
+    "alternateName": [
+      "José Dercy Silva",
+      "José Dercy Vieira da Silva Filho",
+      "josedercysilva"
+    ],
+    "url": "https://josedercysilva.github.io/",
+    "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+    "jobTitle": "Computer Engineering Undergraduate & Systems / Fullstack Developer",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Universidade Federal do Amazonas (UFAM)"
+    },
+    "sameAs": [
+      "https://github.com/josedercysilva",
+      "https://www.linkedin.com/in/josedercysilva",
+      "https://www.tabnews.com.br/josedercysilva",
+      "https://dev.to/josedercysilva",
+      "https://news.ycombinator.com/user?id=josedercysilva"
+    ]
+  },
+  "codeRepository": "https://github.com/josedercysilva/cent-pim-runtime"
+}
+  </script>
+  <link rel="stylesheet" href="../../css/style.css?v=10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-static-page="post" data-page-lang="pt" data-alt-url="../../en/cent-runtime/">
+
+  <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
+  <header>
+    <div class="container nav-container">
+      <a href="../../index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Publicações</span><span class="accent-char">.</span></a>
+      <nav>
+        <a href="../../index.html" id="nav-home" data-i18n="nav.home">Início</a>
+        <a href="../../sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
+        <a href="../../arquivo.html" id="nav-archive" data-i18n="nav.archive">Arquivo</a>
+
+        <!-- Seletor de Idioma -->
+        <div class="seletor-idioma">
+          <button id="btn-lang-pt" class="btn-idioma ativo" type="button" aria-label="Português">PT</button>
+          <button id="btn-lang-en" class="btn-idioma" type="button" aria-label="English">EN</button>
+        </div>
+
+        <!-- Interruptor de Tema (Sol - Pílula Verde - Lua) -->
+        <div class="tema-toggle-container">
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <label class="switch" for="toggle-tema" aria-label="Alternar tema escuro/claro">
+            <input type="checkbox" id="toggle-tema" checked>
+            <span class="slider"></span>
+          </label>
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== LEITOR DE ARTIGO ==================== -->
+  <main class="container">
+    <article>
+      <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <a href="../../index.html" id="post-back-link" data-i18n="post.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
+            ← Voltar para todos os artigos
+          </a>
+
+          <a href="../../en/cent-runtime/" id="post-translation-btn" class="tag" style="text-decoration: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;">🌐 Read this article in English →</a>
+        </div>
+
+        <div id="post-date" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+          19 de novembro de 2026
+        </div>
+
+        <h1 id="post-title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem;">
+          cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT)
+        </h1>
+
+        <p id="post-desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
+          Relatório técnico da implementação de um runtime em C++17 com C ABI nativa para despachar operações GEMV do Llama-2 7B em GDDR6-AiM via CXL 3.0.
+        </p>
+
+        <div id="post-tags" class="post-tags">
+          <span class="tag">#c++17</span><span class="tag">#pim</span><span class="tag">#cxl</span><span class="tag">#llm</span><span class="tag">#pytorch</span>
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin-bottom: 2.5rem;" />
+
+      <!-- Conteúdo do Markdown pré-renderizado -->
+      <div id="post-body" class="prose">
+<p>A arquitetura CENT (<em>PIM Is All You Need: A CXL-Enabled GPU-Free System for Large Language Model Inference</em>, Gu et al., ASPLOS 2025) propõe executar a inferência de Large Language Models (LLMs) sem GPUs, substituindo memórias HBM por módulos GDDR6-AiM conectados via CXL 3.0.</p>
+<p>Embora os ganhos analíticos e de simulação apresentados no artigo sejam expressivos, existe uma lacuna prática entre os resultados acadêmicos e a execução em software: falta uma camada de sistema capaz de receber tensores do PyTorch e despachá-los para o modelo de execução da arquitetura.</p>
+<p>Este relatório técnico documenta o contexto arquitetural, os gargalos físicos que motivaram o projeto, o papel de um hardware dispatcher, o funcionamento do simulador oficial (<code>aim_simulator</code> / Ramulator 2.0) e a implementação do <a href="https://github.com/josedercysilva/cent-pim-runtime" rel="noopener noreferrer" target="_blank"><code>cent_runtime</code></a> — uma biblioteca em C++17, C ABI e Python que conecta camadas lineares de modelos como o Llama-2 7B ao conjunto de instruções da arquitetura CENT. Os slides do seminário que acompanham este trabalho estão disponíveis na raiz do repositório em <a href="https://github.com/josedercysilva/cent-pim-runtime/blob/main/apresentacao_cent.pdf" rel="noopener noreferrer" target="_blank"><code>apresentacao_cent.pdf</code></a>.</p>
+<hr/>
+<h2>Sumário</h2>
+<ol>
+<li>Fundamentos e o Gargalo do Memory Wall</li>
+<li>A Arquitetura CENT (ASPLOS '25)</li>
+<li>O Simulador Oficial: <code>aim_simulator</code> (Ramulator 2.0)</li>
+<li>Papel do Hardware Dispatcher</li>
+<li>Implementação do <code>cent_runtime</code></li>
+<li>Validação no Llama-2 7B</li>
+<li>Conclusão e Referências</li>
+</ol>
+<hr/>
+<h2>1. Fundamentos e o Gargalo do Memory Wall</h2>
+<p>Na arquitetura clássica de computadores (Patterson &amp; Hennessy, Cap. 5), a hierarquia de memória equilibra velocidade, capacidade e custo em níveis sucessivos:</p>
+<figure class="prose-figure"><a href="../../posts/cent-runtime/img/hierarquia_memoria.svg" rel="noopener noreferrer" target="_blank"><img alt="Hierarquia clássica de memória: da CPU/GPU ao armazenamento em disco e o gargalo na saída da DRAM" loading="lazy" src="../../posts/cent-runtime/img/hierarquia_memoria.svg"/></a><figcaption>Hierarquia clássica de memória: da CPU/GPU ao armazenamento em disco e o gargalo na saída da DRAM</figcaption></figure>
+<p>Esse arranjo depende de localidade temporal e espacial: um bloco carregado da DRAM precisa ser reutilizado dezenas ou centenas de vezes nas caches antes de ser descartado. A inferência de LLMs rompe essa premissa na sua etapa mais longa.</p>
+<h3>O Funil Físico na Saída da DRAM</h3>
+<p>Dentro de um chip DRAM, os dados são organizados em matrizes bidimensionais de células. Quando uma linha é ativada, um bloco de 8.192 bits é carregado de uma só vez para o Row Buffer interno em cerca de 1 ciclo de acesso — ou seja, no interior da pastilha de memória há largura de banda elevada.</p>
+<p>O gargalo está na interface de saída do chip. Para transportar esses 8.192 bits até o processador (CPU ou GPU), os dados precisam atravessar o barramento externo e os pinos físicos de I/O, que operam a cerca de 64 bits por ciclo (ou 32 bits em configurações específicas de pino). São necessários aproximadamente 128 ciclos de barramento apenas para transferir uma única linha que já estava disponível no Row Buffer. Enquanto essa transferência ocorre, as unidades de cálculo da GPU permanecem em estado de <em>stall</em>, ociosas aguardando dados.</p>
+<h3>Prefill (<code>GEMM</code>) vs. Decoding (<code>GEMV</code>)</h3>
+<p>A inferência de um LLM divide-se em duas fases com comportamentos físicos distintos:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Característica</th>
+<th style="text-align:left">Fase 1: Prefill (Prompt Inicial)</th>
+<th style="text-align:left">Fase 2: Decoding (Geração Token a Token)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Fração do tempo total</td>
+<td style="text-align:left">~2% do tempo de inferência</td>
+<td style="text-align:left">~98% do tempo de inferência</td>
+</tr>
+<tr>
+<td style="text-align:left">Operação matemática</td>
+<td style="text-align:left">Matriz × Matriz (<code>GEMM</code>, ex.: <code>4K×4K</code> × <code>4K×4K</code>)</td>
+<td style="text-align:left">Vetor × Matriz (<code>GEMV</code>, <code>batch_size = 1</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left">Intensidade aritmética</td>
+<td style="text-align:left">Alta (~2.000 Ops/Byte)</td>
+<td style="text-align:left">Baixa (1 a 16 Ops/Byte)</td>
+</tr>
+<tr>
+<td style="text-align:left">Regime de execução</td>
+<td style="text-align:left">Compute-Bound (satura os Tensor Cores)</td>
+<td style="text-align:left">Memory-Bound (limitado pela banda de memória)</td>
+</tr>
+</tbody>
+</table>
+<p>Durante o decoding, cada token gerado exige ler matrizes inteiras de pesos (dezenas de megabytes por camada, somando dezenas de gigabytes no modelo completo) para realizar apenas uma multiplicação vetor-matriz e descartar os pesos em seguida. Em um nó com 4× GPUs NVIDIA A100, essa ausência de reuso reduz a utilização efetiva dos Tensor Cores para cerca de 21% (com 79% do tempo em <em>stall</em> aguardando leitura da HBM).</p>
+<hr/>
+<h2>2. A Arquitetura CENT (ASPLOS '25)</h2>
+<p>A proposta do Processing-in-Memory (PIM) — especificamente do padrão GDDR6-AiM (<em>Accelerator-in-Memory</em>) adotado no CENT — é posicionar unidades de multiplicação e acumulação (PUs/ULAs) diretamente ao lado de cada banco DRAM, antes do funil dos pinos de I/O.</p>
+<p>Com isso, cada chip GDDR6-AiM consome os pesos diretamente na saída do Row Buffer, sem trafegar as matrizes pelo barramento externo:</p>
+<ul>
+<li><strong>NVIDIA A100:</strong> entrega cerca de 2 TB/s de banda de pico na HBM2e.</li>
+<li><strong>Dispositivo GDDR6-PIM:</strong> atinge até 16 TB/s de banda interna agregada nos bancos.</li>
+<li><strong>Sistema CENT (32 dispositivos):</strong> soma até 512 TB/s de banda interna total.</li>
+</ul>
+<h3>Topologia CXL 3.0 e Microarquitetura Interna</h3>
+<p>Em vez de utilizar GPUs dedicadas e interposers de HBM, o sistema CENT conecta uma CPU Host a 32 dispositivos CXL 3.0 por meio de um Switch CXL de 48 portas:</p>
+<figure class="prose-figure"><a href="../../posts/cent-runtime/img/topologia_cent_cxl.svg" rel="noopener noreferrer" target="_blank"><img alt="Topologia CXL 3.0 e microarquitetura interna dos 32 dispositivos GDDR6-PIM no sistema CENT" loading="lazy" src="../../posts/cent-runtime/img/topologia_cent_cxl.svg"/></a><figcaption>Topologia CXL 3.0 e microarquitetura interna dos 32 dispositivos GDDR6-PIM no sistema CENT</figcaption></figure>
+<p>Dentro de cada dispositivo CXL, o processamento é dividido em dois níveis:</p>
+<ol>
+<li><strong>Unidades PIM (bancos DRAM):</strong> executam mais de 99% das operações aritméticas do decoding — as projeções lineares densas (<code>GEMV</code>) — lendo o vetor de entrada de um Global Buffer e acumulando os produtos escalares em paralelo nos 16 bancos de cada canal.</li>
+<li><strong>Unidades PNM (Processing-Near-Memory) e Host CPU:</strong> processam as operações restantes (&lt;1% do volume aritmético) que exigem funções não-lineares ou redução entre canais, como <code>Softmax</code>, <code>RMSNorm</code>, <code>SiLU</code> e <code>RoPE</code>, trafegando apenas vetores parciais compactos (&lt;16 KB).</li>
+</ol>
+<h3>Resultados e Limitações da Proposta</h3>
+<p>Nos experimentos do artigo comparados contra um servidor com 4× NVIDIA A100 (80 GB cada):</p>
+<ul>
+<li><strong>Throughput no Decoding:</strong> o CENT atinge até 4,13× mais tokens/s no Llama-2 13B (2,97× no 7B) e 2,32× na média geométrica geral (<em>end-to-end</em>), dado o peso de 98% do decoding no tempo total.</li>
+<li><strong>Eficiência energética e custo:</strong> cada placa CXL consome ~32,4 W (frente a ~300 W de uma GPU), entregando 2,88× mais tokens por Joule (até 4,26× no decoding) e custo estimado em $14.873 (CPU + 512 GB GDDR6-PIM + controladores + switch CXL) contra $42.128 do nó com 4× A100.</li>
+</ul>
+<p>Em contrapartida, a arquitetura apresenta três limitações técnicas claras:</p>
+<ol>
+<li><strong>Prefill lento (0,33× a 0,46×):</strong> as unidades aritméticas nos bancos DRAM não possuem a densidade computacional matricial dos Tensor Cores. Em prompts longos (como cargas RAG de 32k tokens), a fase de prefill degrada o tempo de resposta.</li>
+<li><strong>Escalabilidade acima de 70B:</strong> o ganho no decoding cai de 4,13× (13B) para 1,25× (70B) devido ao aumento de comunicação entre placas através do switch CXL.</li>
+<li><strong>Ausência de stack de software:</strong> o CENT define uma ISA própria (CENT ISA) sem integração nativa com PyTorch ou bibliotecas equivalentes ao ecossistema CUDA.</li>
+</ol>
+<p>O foco deste projeto está nessa terceira limitação: construir a camada de software que liga tensores de alto nível ao modelo de instruções e ao simulador da arquitetura.</p>
+<hr/>
+<h2>3. O Simulador Oficial: <code>aim_simulator</code> (Ramulator 2.0)</h2>
+<p>Para validar a microarquitetura, os autores do CENT disponibilizaram o <code>aim_simulator</code>, construído sobre o Ramulator 2.0 (simulador acadêmico de memória DRAM de ciclo exato).</p>
+<p>O <code>aim_simulator</code> compila um binário <code>ramulator2</code> (junto à biblioteca <code>libramulator.so</code>). Ele não é um runtime de redes neurais, mas um simulador discreto de eventos de hardware:</p>
+<figure class="prose-figure"><a href="../../posts/cent-runtime/img/fluxo_aim_simulator.svg" rel="noopener noreferrer" target="_blank"><img alt="Fluxo de execução do simulador oficial aim_simulator baseado no Ramulator 2.0" loading="lazy" src="../../posts/cent-runtime/img/fluxo_aim_simulator.svg"/></a><figcaption>Fluxo de execução do simulador oficial aim_simulator baseado no Ramulator 2.0</figcaption></figure>
+<p>Ao ser executado via linha de comando (<code>ramulator2 -f configs/gddr6_aim.yaml -t arquivo.trace</code>), ele modela ciclo a ciclo acessos ao Row Buffer, conflitos de banco, escalonamento <code>FRFCFS</code>, refresh <code>AllBank</code> e instruções AiM nos 32 canais GDDR6-AiM, emitindo ao final os contadores de ciclos gastos por operação.</p>
+<h3>Limitações para Integração com Software</h3>
+<ol>
+<li><strong>Entrada restrita a arquivos <code>.trace</code> estáticos:</strong> exige gerar previamente arquivos de texto com instruções <code>AiM WR_GB</code>, <code>AiM MAC_ABK</code>, etc., já decompostas em linhas e máscaras de canais.</li>
+<li><strong>Ausência de cálculo numérico:</strong> o simulador contabiliza ciclos e temporização, mas não calcula o produto matricial em ponto flutuante nem produz um tensor de saída <code>y</code> para a camada seguinte do modelo.</li>
+<li><strong>Acoplamento de compilação:</strong> como artefato de pesquisa, depende de toolchains específicos de C++ e CMake, dificultando seu uso direto dentro de aplicações Python.</li>
+</ol>
+<hr/>
+<h2>4. Papel do Hardware Dispatcher</h2>
+<p>Em software de sistemas, um dispatcher é a camada intermediária posicionada entre o framework de alto nível e o controlador do dispositivo acelerador. Quando o PyTorch executa <code>torch.matmul(x, W)</code> em uma GPU, a chamada atravessa o dispatcher interno e aciona bibliotecas nativas em C/C++ (<code>libcudart.so</code>, <code>libcublas.so</code>) responsáveis por configurar e submeter o trabalho ao hardware.</p>
+<p>Para a arquitetura CENT, o hardware dispatcher implementado cumpre quatro funções:</p>
+<ol>
+<li><strong>Validação de contrato físico:</strong> inspeciona as dimensões dos tensores vindos do Python e garante que a operação seja uma multiplicação vetor-matriz (<code>GEMV</code>, <code>batch_size = 1</code>). Operações <code>GEMM</code> de prefill (<code>batch_size &gt; 1</code>) são recusadas para execução no host.</li>
+<li><strong>Roteamento de topologia:</strong> seleciona em qual dos 32 dispositivos CXL (<code>DVid</code>) a camada será executada e quais dos 32 canais GDDR6 (<code>CHmask</code>) serão habilitados para a dimensão <code>K</code>.</li>
+<li><strong>Tradução (<em>lowering</em>) para a CENT ISA:</strong> divide a matriz de pesos <code>[M × K]</code> em blocos alinhados aos 16 bancos DRAM de cada canal, grava os descritores binários na SRAM de 2 MB e emite o arquivo <code>.trace</code> correspondente.</li>
+<li><strong>Integridade numérica e telemetria:</strong> computa o vetor resultante <code>y</code> diretamente no buffer de saída do PyTorch e retorna contadores de instruções, bytes ocupados na SRAM e tráfego de barramento economizado.</li>
+</ol>
+<hr/>
+<h2>5. Implementação do <code>cent_runtime</code></h2>
+<p>O <code>cent_runtime</code> estrutura esse dispatcher em duas camadas principais — Python (PyTorch/NumPy) e C++17 conectadas por uma C ABI estável (<code>libcent_runtime.so</code>) — além de um módulo opcional de integração com o <code>ramulator2</code>.</p>
+<figure class="prose-figure"><a href="../../posts/cent-runtime/img/arquitetura_cent_runtime.svg" rel="noopener noreferrer" target="_blank"><img alt="Arquitetura em camadas do cent_runtime: Python, fronteira C ABI, motor C++17 e integração com o Ramulator 2.0" loading="lazy" src="../../posts/cent-runtime/img/arquitetura_cent_runtime.svg"/></a><figcaption>Arquitetura em camadas do cent_runtime: Python, fronteira C ABI, motor C++17 e integração com o Ramulator 2.0</figcaption></figure>
+<h3>5.1. Camada Python (<code>python/cent_runtime/</code>)</h3>
+<p>O pacote Python expõe as funções <code>cent_runtime.matmul</code>, <code>simulate_on_ramulator</code> e <code>get_instruction_buffer_hex</code>:</p>
+<ul>
+<li><strong><code>ops.py</code>:</strong> aceita <code>torch.Tensor</code> ou <code>numpy.ndarray</code> (com fallback automático para NumPy caso o PyTorch não esteja instalado). Valida o formato de <code>x</code> como <code>(K,)</code> ou <code>(1, K)</code> e de <code>W</code> como <code>(M, K)</code>. Tensores com 3 ou mais dimensões ou <code>batch_size &gt; 1</code> levantam <code>ValueError</code>. Em seguida, garante layout contíguo em <code>float32</code> na CPU (sem cópia adicional quando o tensor já atende a esse formato), aloca o tensor de saída <code>y</code> e transfere os ponteiros de memória diretamente via <code>ctypes</code>.</li>
+<li><strong><code>_bindings.py</code>:</strong> carrega <code>build/libcent_runtime.so</code> (acionando <code>make shared</code> automaticamente se a biblioteca ainda não estiver compilada) e mapeia a struct C <code>CentDispatchTelemetry</code> (56 bytes em x86_64) para um dicionário Python.</li>
+<li><strong><code>simulator.py</code>:</strong> quando <code>simulate=True</code> (criando um arquivo <code>.trace</code> temporário via <code>tempfile</code> caso <code>trace_path=None</code>), localiza o binário <code>ramulator2</code> em ordem configurável (<code>ramulator_bin</code> explícito → variável <code>CENT_RAMULATOR_BIN</code> → <code>external/ramulator2</code> → <code>../CENT/aim_simulator/build/ramulator2</code> → <code>PATH</code>), executa o simulador via <code>subprocess</code> e extrai <code>wr_gb_cycles</code>, <code>mac_abk_cycles</code> e <code>memory_system_cycles</code>.</li>
+</ul>
+<h3>5.2. Fronteira C ABI (<code>.h</code>) e Núcleo C++17 (<code>.hpp</code>)</h3>
+<p>Em C++, funções dentro de <code>namespace</code> ou com sobrecarga passam por <em>name mangling</em> (por exemplo, <code>cent::compute_dvid(int)</code> torna-se <code>_ZN4cent12compute_dvidEi</code> na tabela de símbolos), e a ABI de C++ varia entre compiladores. Para garantir interoperabilidade direta com FFI (<code>ctypes</code>), o projeto separa:</p>
+<ul>
+<li><strong>Cabeçalhos <code>.h</code> (<code>isa.h</code>, <code>telemetry.h</code>, <code>runtime_api.h</code>):</strong> interface pública declarada sob <code>extern "C"</code>, exportando símbolos planos (<code>cent_init_runtime</code>, <code>cent_dispatch_gemv</code>, <code>cent_get_instruction_buffer_hex</code>).</li>
+<li><strong>Cabeçalhos <code>.hpp</code> (<code>topology.hpp</code>, <code>sram_buffer.hpp</code>, <code>isa_emitter.hpp</code>):</strong> implementação interna em C++17 utilizando <code>namespace cent</code>, classes, RAII e <code>std::array</code>.</li>
+</ul>
+<p>O código nativo é compilado com <code>-std=c++17 -O3 -fPIC -Wall -Wextra -Werror</code> e não utiliza exceções C++ (<code>throw</code> / <code>try-catch</code>) na fronteira. Todas as funções exportadas são marcadas com <code>noexcept</code> e retornam códigos explícitos via <code>enum CentStatus</code> (<code>CENT_OK = 0</code>, <code>CENT_ERR_NULL_PTR = -1</code>, <code>CENT_ERR_INVALID_SHAPE = -2</code>, <code>CENT_ERR_SRAM_OVERFLOW = -3</code>, <code>CENT_ERR_TRACE_IO = -4</code>).</p>
+<h3>5.3. Descritor Binário de 14 Bytes (<code>CentInstruction</code>)</h3>
+<p>O arquivo <code>include/cent/isa.h</code> define os parâmetros do controlador (<code>CENT_SRAM_BUFFER_BYTES = 2 MB</code>, 32 dispositivos CXL, 32 canais por dispositivo, 16 bancos por canal e <code>opsize = 64</code> bursts), os 5 opcodes da CENT ISA e o formato binário da instrução:</p>
+<pre><code class="language-cpp">enum CentOpcode : uint8_t {
+    CENT_OP_WR_GB   = 0x02, // Escreve vetor de ativação no Global Buffer dos canais ativos
+    CENT_OP_WR_BIAS = 0x03, // Inicializa registradores acumuladores nos bancos DRAM
+    CENT_OP_RD_MAC  = 0x05, // Lê o resultado acumulado dos bancos para o buffer do canal
+    CENT_OP_MAC_ABK = 0x0F, // Multiply-Accumulate paralelo em todos os 16 bancos (All-Bank)
+    CENT_OP_EOC     = 0xFF  // End of Computation (encerra o fluxo no aim_simulator)
+};
+
+#pragma pack(push, 1)
+typedef struct CentInstruction {
+    uint8_t  opcode;       //  8 bits : Opcode da CENT ISA
+    uint8_t  dvid;         //  8 bits : ID do dispositivo CXL alvo (0 a 31)
+    uint32_t channel_mask; // 32 bits : Máscara binária dos 32 canais GDDR6
+    uint16_t bank_index;   // 16 bits : Índice do banco DRAM (0 a 15)
+    uint32_t row_addr;     // 32 bits : Endereço da linha física (Row Buffer)
+    uint16_t opsize;       // 16 bits : Tamanho da operação em bursts
+} CentInstruction;
+#pragma pack(pop)
+
+static_assert(sizeof(CentInstruction) == 14,
+              "ABI Error: CentInstruction must be exactly 14 bytes packed");
+</code></pre>
+<p>A diretiva <code>#pragma pack(push, 1)</code> verificada por <code>static_assert</code> remove qualquer <em>padding</em> de alinhamento entre campos, fixando cada instrução em 14 bytes contíguos (<code>1 + 1 + 4 + 2 + 4 + 2</code>).</p>
+<h3>5.4. Topologia, Buffer SRAM de 2 MB e Emissão de Instruções</h3>
+<p>Na execução de <code>cent_dispatch_gemv</code> (<code>src/runtime_api.cpp</code>), quatro etapas são processadas em sequência:</p>
+<ol>
+<li><strong>Roteamento (<code>src/topology.cpp</code>):</strong> calcula <code>DVid = ((layer_id % 32) + 32) % 32</code> para distribuir as camadas entre os 32 dispositivos CXL. A máscara de canais <code>CHmask</code> ativa 32 canais (<code>0xFFFFFFFFu</code>) quando <code>K &gt;= 1024</code>, 16 canais (<code>0x0000FFFFu</code>) quando <code>K &gt;= 512</code> e 8 canais (<code>0x000000FFu</code>) para dimensões menores.</li>
+<li><strong>Buffer SRAM de 2 MB (<code>src/sram_buffer.cpp</code>):</strong> a classe <code>SramBuffer</code> gerencia um <code>std::array&lt;uint8_t, CENT_SRAM_BUFFER_BYTES&gt;</code> estático de 2 MB pré-alocado, evitando alocação dinâmica (<code>new</code>/<code>delete</code>) durante o despacho. As instruções são gravadas via <code>std::memcpy</code> com verificação de limite (<code>CENT_ERR_SRAM_OVERFLOW</code>) e podem ser inspecionadas em hexadecimal por <code>format_hex_dump</code>.</li>
+<li><strong>Decomposição Near-Bank PIM e emissão <code>.trace</code> (<code>src/isa_emitter.cpp</code>):</strong> como cada canal opera 16 bancos em paralelo, a dimensão de saída <code>M</code> é particionada em <code>num_blocks = (M + 15) / 16</code> blocos. Para cada bloco <code>blk</code> (<code>row_addr = blk</code>), o emissor grava 4 instruções na SRAM (<code>WR_GB</code>, <code>WR_BIAS</code>, <code>MAC_ABK</code> e <code>RD_MAC</code>) e, quando <code>trace_path</code> é informado, escreve os comandos correspondentes no arquivo <code>.trace</code>:<pre><code class="language-text">AiM WR_GB 64 0 0xffffffff
+AiM WR_BIAS 0 0xffffffff
+AiM MAC_ABK 64 0xffffffff 0
+AiM RD_MAC 0 0xffffffff
+</code></pre>
+Ao final dos blocos, emite uma instrução <code>CENT_OP_EOC</code> (<code>AiM EOC</code>), necessária para encerrar a simulação no <code>aim_simulator</code>.</li>
+<li><strong>Cálculo numérico e telemetria de barramento (<code>src/runtime_api.cpp</code> e <code>src/isa_emitter.cpp</code>):</strong> computa <code>y = x · W^T</code> em ordem <em>row-major</em> com acumulador <code>double</code> (<code>FP64</code>) convertido para <code>float</code> (<code>FP32</code>) no ponteiro de saída <code>y</code>. Em paralelo, calcula o tráfego externo em precisão BF16 (2 bytes por elemento), comparando o baseline de GPU (<code>(M × K + K) × 2</code> bytes, que transfere <code>W</code> e <code>x</code>) contra o modelo CENT (<code>(K + M) × 2</code> bytes, onde apenas <code>x</code> e <code>y</code> trafegam pelo barramento).</li>
+</ol>
+<hr/>
+<h2>6. Validação no Llama-2 7B</h2>
+<p>O repositório inclui testes automatizados em Python (<code>make test</code>), testbench nativo em C++ (<code>make test-core</code>) e um script de validação com as dimensões reais das camadas do Llama-2 7B (<code>examples/llama2_7b_demo.py</code>).</p>
+<h3>Execução Local</h3>
+<pre><code class="language-bash">git clone https://github.com/josedercysilva/cent-pim-runtime.git
+cd cent-pim-runtime
+
+./setup_env.sh
+source .venv/bin/activate
+
+make test        # Testa C ABI, precisão numérica, rejeição de GEMM, SRAM e .trace
+make test-core   # Testbench nativo em C++
+make demo        # Executa camadas de Atenção e MLP do Llama-2 7B
+make simulate    # Opcional: executa o Ramulator 2.0 sobre os arquivos .trace gerados
+</code></pre>
+<h3>Uso com PyTorch</h3>
+<pre><code class="language-python">import torch
+import torch.nn.functional as F
+import cent_runtime
+
+# Fase de decoding (batch_size = 1)
+x = torch.randn(1, 4096)        # Ativação de entrada
+W = torch.randn(4096, 4096)     # Pesos estacionários na memória GDDR6-AiM
+
+# Despacho para o runtime C++ (retorna tensor PyTorch + telemetria)
+y, telemetry = cent_runtime.matmul(x, W, layer_id=0)
+
+# Operações não-lineares permanecem na CPU via PyTorch
+out = F.silu(y)
+
+print(f"Saída: {out.shape}")
+print(f"Placa CXL: #{telemetry['dvid']} | Máscara: {telemetry['channel_mask_hex']}")
+print(f"Instruções: {telemetry['total_instructions']} ({telemetry['instruction_buffer_bytes']} B SRAM)")
+print(f"Economia de barramento: {telemetry['memory_traffic_saved_pct']:.2f}%")
+</code></pre>
+<h3>Métricas Auditadas: Atenção vs. MLP</h3>
+<p>A tabela abaixo resume os valores obtidos para a projeção de Atenção (<code>q/k/v/o_proj</code>, <code>M = 4096, K = 4096, layer_id = 0</code>) e para a projeção MLP (<code>gate/up/down_proj</code>, <code>M = 11008, K = 4096, layer_id = 1</code>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Métrica</th>
+<th style="text-align:left">Camada de Atenção (<code>4096 × 4096</code>)</th>
+<th style="text-align:left">Camada MLP (<code>11008 × 4096</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Dispositivo CXL (<code>DVid</code>)</td>
+<td style="text-align:left">Placa <code>#0</code></td>
+<td style="text-align:left">Placa <code>#1</code></td>
+</tr>
+<tr>
+<td style="text-align:left">Canais ativos (<code>CHmask</code>)</td>
+<td style="text-align:left"><code>0xffffffff</code> (32 canais)</td>
+<td style="text-align:left"><code>0xffffffff</code> (32 canais)</td>
+</tr>
+<tr>
+<td style="text-align:left">Blocos de 16 bancos (<code>ceil(M/16)</code>)</td>
+<td style="text-align:left">256 blocos</td>
+<td style="text-align:left">688 blocos</td>
+</tr>
+<tr>
+<td style="text-align:left">Total de instruções (<code>4/bloco + EOC</code>)</td>
+<td style="text-align:left">1.025 (<code>256×4 + 1</code>)</td>
+<td style="text-align:left">2.753 (<code>688×4 + 1</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left">Ocupação na SRAM (<code>14 B/inst</code>)</td>
+<td style="text-align:left">14.350 bytes (14,01 KB)</td>
+<td style="text-align:left">38.542 bytes (37,64 KB)</td>
+</tr>
+<tr>
+<td style="text-align:left">Tráfego GPU HBM vs. CENT CXL (BF16)</td>
+<td style="text-align:left">~32,01 MB vs. 16,00 KB (99,95% menor)</td>
+<td style="text-align:left">~86,01 MB vs. 29,50 KB (99,97% menor)</td>
+</tr>
+<tr>
+<td style="text-align:left">Ciclos no Ramulator 2.0 (<code>CH31_AiM_ISR_WR_GB_cycles</code>)</td>
+<td style="text-align:left">16.416 ciclos</td>
+<td style="text-align:left">44.064 ciclos</td>
+</tr>
+</tbody>
+</table>
+<p>A proporção entre as duas camadas reflete diretamente a geometria das matrizes: a dimensão de saída da MLP é <code>11.008 / 4.096 = 2,6875×</code> maior que a da Atenção, e tanto o total de instruções na SRAM quanto a contagem de ciclos reportada pelo <code>aim_simulator</code> escalam na mesma razão de <code>2,68×</code> (<code>44.064 / 16.416</code>).</p>
+<p>A inspeção dos primeiros 16 bytes da SRAM via <code>cent_get_instruction_buffer_hex</code> mostra o primeiro pacote de 14 bytes serializado em <em>little-endian</em> (<code>opcode = 0x02</code> para <code>WR_GB</code>, <code>dvid = 0x00</code>, <code>channel_mask = FF FF FF FF</code>, <code>bank = 00 00</code>, <code>row = 00 00 00 00</code>, <code>opsize = 64 = 0x0040 -&gt; 40 00</code>), seguido pelos dois primeiros bytes da segunda instrução (<code>03 00</code>, <code>WR_BIAS</code>):</p>
+<pre><code class="language-text">[SRAM] 02 00 FF FF FF FF 00 00 00 00 00 00 40 00 03 00
+</code></pre>
+<hr/>
+<h2>7. Conclusão e Referências</h2>
+<p>O <code>cent_runtime</code> conecta a especificação da arquitetura CENT a um fluxo executável em Python e C++17:</p>
+<ul>
+<li><strong>Execução standalone (sem <code>ramulator2</code>):</strong> permite despachar projeções lineares do PyTorch/NumPy através de uma C ABI via ponteiros diretos (sem serialização e sem cópia extra para tensores <code>float32</code> contíguos na CPU), inspecionar os pacotes binários de 14 bytes na SRAM e medir a redução de tráfego externo.</li>
+<li><strong>Execução integrada ao <code>aim_simulator</code>:</strong> gera automaticamente os arquivos <code>.trace</code> da CENT ISA e invoca o Ramulator 2.0 para extrair a contagem exata de ciclos nos 32 canais GDDR6-AiM.</li>
+</ul>
+<h3>Referências</h3>
+<ol>
+<li><strong>Código do Projeto:</strong> <a href="https://github.com/josedercysilva/cent-pim-runtime" rel="noopener noreferrer" target="_blank"><code>josedercysilva/cent-pim-runtime</code></a></li>
+<li><strong>Slides da Apresentação (Seminário UFAM):</strong> <a href="https://github.com/josedercysilva/cent-pim-runtime/blob/main/apresentacao_cent.pdf" rel="noopener noreferrer" target="_blank"><code>apresentacao_cent.pdf</code></a></li>
+<li><strong>Artigo Base (CENT):</strong> Gu, Y., Khadem, A., et al. (2025). <em>PIM Is All You Need: A CXL-Enabled GPU-Free System for Large Language Model Inference</em>. ASPLOS '25.</li>
+<li><strong>Hierarquia de Memória:</strong> Patterson, D. A., &amp; Hennessy, J. L. (2014). <em>Computer Organization and Design: The Hardware/Software Interface</em> (5th Ed. — MIPS Edition), Cap. 5.</li>
+<li><strong>Especificação CXL:</strong> Compute Express Link Consortium (2022). <em>CXL Specification Revision 3.0</em>.</li>
+</ol>
+
+      </div>
+    </article>
+  </main>
+
+  <!-- ==================== RODAPÉ ==================== -->
+  <footer>
+    <div class="container">
+      <p id="footer-text" data-i18n="footer.text">José Dercy • Construído com foco em simplicidade e conteúdo técnico.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/verilog.min.js"></script>
+  <script type="module" src="../../js/main.js?v=13"></script>
+</body>
+</html>

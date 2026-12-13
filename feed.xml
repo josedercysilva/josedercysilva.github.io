@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>José Dercy — Publicações Técnicas (PT/EN)</title>
+    <link>https://josedercysilva.github.io/</link>
+    <atom:link href="https://josedercysilva.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Relatórios técnicos de sistemas de baixo nível, C/C++17, Kernel Linux, arquitetura de hardware (Verilog/FPGA) e engenharia fullstack por José Dercy Vieira da Silva Filho (José Dercy Silva).</description>
+    <language>pt-BR</language>
+    <item>
+      <title>MIPS 32-bits Pipeline de 5 Estágios em Verilog: Hazards, Síntese na FPGA MAX 10 e Quando Ele Perde para o Monociclo</title>
+      <link>https://josedercysilva.github.io/pt/mips-pipeline-verilog/</link>
+      <guid isPermaLink="true">https://josedercysilva.github.io/pt/mips-pipeline-verilog/</guid>
+      <pubDate>Sun, 13 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Implementação em Verilog HDL de um processador MIPS de 5 estágios na FPGA Intel MAX 10 (DE10-Lite), comparando Monociclo, Pipeline sem hazards e Pipeline completo em Fmax e tempo real.</description>
+      <category>verilog</category>
+      <category>mips</category>
+      <category>fpga</category>
+      <category>arquitetura</category>
+      <category>rtl</category>
+    </item>
+    <item>
+      <title>32-bit 5-Stage Pipelined MIPS in Verilog: Hazards, MAX 10 FPGA Synthesis, and When It Loses to Single-Cycle</title>
+      <link>https://josedercysilva.github.io/en/mips-pipeline-verilog/</link>
+      <guid isPermaLink="true">https://josedercysilva.github.io/en/mips-pipeline-verilog/</guid>
+      <pubDate>Sun, 13 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Verilog HDL implementation of a 5-stage pipelined MIPS processor on the Intel MAX 10 FPGA (DE10-Lite), comparing Single-Cycle, Pipeline without hazard control, and Full-Hazard Pipeline in Fmax and wall-clock time.</description>
+      <category>verilog</category>
+      <category>mips</category>
+      <category>fpga</category>
+      <category>arquitetura</category>
+      <category>rtl</category>
+    </item>
+    <item>
+      <title>cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT)</title>
+      <link>https://josedercysilva.github.io/pt/cent-runtime/</link>
+      <guid isPermaLink="true">https://josedercysilva.github.io/pt/cent-runtime/</guid>
+      <pubDate>Thu, 19 Nov 2026 12:00:00 +0000</pubDate>
+      <description>Relatório técnico da implementação de um runtime em C++17 com C ABI nativa para despachar operações GEMV do Llama-2 7B em GDDR6-AiM via CXL 3.0.</description>
+      <category>c++17</category>
+      <category>pim</category>
+      <category>cxl</category>
+      <category>llm</category>
+      <category>pytorch</category>
+    </item>
+    <item>
+      <title>cent_runtime: C++17 Runtime and C ABI for the CENT Near-Bank PIM Architecture</title>
+      <link>https://josedercysilva.github.io/en/cent-runtime/</link>
+      <guid isPermaLink="true">https://josedercysilva.github.io/en/cent-runtime/</guid>
+      <pubDate>Thu, 19 Nov 2026 12:00:00 +0000</pubDate>
+      <description>Technical report on implementing a C++17 runtime with a native C ABI to dispatch Llama-2 7B GEMV layers onto GDDR6-AiM over CXL 3.0.</description>
+      <category>c++17</category>
+      <category>pim</category>
+      <category>cxl</category>
+      <category>llm</category>
+      <category>pytorch</category>
+    </item>
+  </channel>
+</rss>

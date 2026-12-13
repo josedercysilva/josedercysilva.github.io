@@ -1,0 +1,901 @@
+#!/usr/bin/env python3
+"""Static bilingual pre-renderer and SEO/GEO generator for josedercysilva.github.io."""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+from datetime import datetime, timezone
+from email.utils import format_datetime
+from pathlib import Path
+
+from bs4 import BeautifulSoup, NavigableString
+from markdown_it import MarkdownIt
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE_URL = "https://josedercysilva.github.io"
+CSS_VER = "10"
+JS_VER = "13"
+
+AUTHOR_NAME = "José Dercy"
+AUTHOR_FULL = "José Dercy Vieira da Silva Filho"
+AUTHOR_ALT = ["José Dercy Silva", "José Dercy Vieira da Silva Filho", "josedercysilva"]
+SAME_AS = [
+    "https://github.com/josedercysilva",
+    "https://www.linkedin.com/in/josedercysilva",
+    "https://www.tabnews.com.br/josedercysilva",
+    "https://dev.to/josedercysilva",
+    "https://news.ycombinator.com/user?id=josedercysilva",
+]
+
+PT_MONTHS_LONG = [
+    "", "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+]
+PT_MONTHS_SHORT = [
+    "", "jan.", "fev.", "mar.", "abr.", "mai.", "jun.",
+    "jul.", "ago.", "set.", "out.", "nov.", "dez.",
+]
+EN_MONTHS_LONG = [
+    "", "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+]
+EN_MONTHS_SHORT = [
+    "", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+]
+
+UI_SKILLS = {
+    "pt": {
+        "label": "CORE SKILLS",
+        "columns": [
+            {"title": "LINGUAGENS", "items": ["Linguagem C", "Java", "JavaScript", "TypeScript", "Python", "SQL", "Bash / Shell"]},
+            {"title": "SISTEMAS", "items": ["Kernel Linux", "POSIX Threads", "CENT / PIM", "Fedora (QEMU)", "Concorrência"]},
+            {"title": "WEB & BACKEND", "items": ["APIs RESTful", "HTML5 & CSS3", "PostgreSQL", "Modelagem SQL", "Arquitetura Web"]},
+            {"title": "FERRAMENTAS", "items": ["Git & GitHub", "Google Antigravity", "Zed Editor", "Manjaro Linux", "GCC & Make"]},
+        ],
+    },
+}
+
+MD = MarkdownIt("commonmark", {"html": True, "typographer": False}).enable("table").enable("strikethrough")
+SPECIAL_URL_RE = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//|/|#)", re.IGNORECASE)
+
+
+def format_date(date_str: str, lang: str, style: str = "long") -> str:
+    year, month, day = (int(x) for x in date_str.split("-"))
+    if lang == "pt":
+        if style == "short":
+            return f"{day:02d} de {PT_MONTHS_SHORT[month]}"
+        return f"{day} de {PT_MONTHS_LONG[month]} de {year}"
+    if style == "short":
+        return f"{EN_MONTHS_SHORT[month]} {day}"
+    return f"{EN_MONTHS_LONG[month]} {day}, {year}"
+
+
+def format_rfc822(date_str: str) -> str:
+    year, month, day = (int(x) for x in date_str.split("-"))
+    dt = datetime(year, month, day, 12, 0, 0, tzinfo=timezone.utc)
+    return format_datetime(dt)
+
+
+def strip_frontmatter(text: str) -> str:
+    return re.sub(r"^---[\s\S]*?---\s*", "", text, count=1)
+
+
+def resolve_rel(raw: str, source_dir: str, root_prefix: str) -> str:
+    raw = raw.strip()
+    if not raw or SPECIAL_URL_RE.match(raw):
+        return raw
+    cleaned = raw[2:] if raw.startswith("./") else raw
+    if source_dir and not cleaned.startswith(source_dir + "/"):
+        return f"{root_prefix}{source_dir}/{cleaned}"
+    return f"{root_prefix}{cleaned}"
+
+
+def render_markdown(md_path: Path, source_dir: str, root_prefix: str) -> str:
+    raw_md = strip_frontmatter(md_path.read_text(encoding="utf-8"))
+    rendered = MD.render(raw_md)
+    soup = BeautifulSoup(rendered, "html.parser")
+
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if not href or SPECIAL_URL_RE.match(href):
+            if href.startswith(("http://", "https://")):
+                a["target"] = "_blank"
+                a["rel"] = "noopener noreferrer"
+            continue
+        a["href"] = resolve_rel(href, source_dir, root_prefix)
+        a["target"] = "_blank"
+        a["rel"] = "noopener noreferrer"
+
+    for video in soup.find_all("video"):
+        if video.has_attr("src"):
+            video["src"] = resolve_rel(video["src"], source_dir, root_prefix)
+        if video.has_attr("poster"):
+            video["poster"] = resolve_rel(video["poster"], source_dir, root_prefix)
+
+    for source in soup.find_all("source", src=True):
+        source["src"] = resolve_rel(source["src"], source_dir, root_prefix)
+
+    for img in list(soup.find_all("img", src=True)):
+        resolved_src = resolve_rel(img["src"], source_dir, root_prefix)
+        img["src"] = resolved_src
+        img["loading"] = "lazy"
+
+        parent = img.parent
+        if parent and parent.name == "p" and len(parent.find_all(recursive=False)) == 1:
+            has_text = any(
+                isinstance(c, NavigableString) and str(c).strip() != ""
+                for c in parent.contents
+            )
+            if not has_text:
+                fig = soup.new_tag("figure", attrs={"class": "prose-figure"})
+                link = soup.new_tag(
+                    "a",
+                    href=resolved_src,
+                    target="_blank",
+                    rel="noopener noreferrer",
+                )
+                img.extract()
+                link.append(img)
+                fig.append(link)
+                alt = (img.get("alt") or "").strip()
+                if alt:
+                    cap = soup.new_tag("figcaption")
+                    cap.string = alt
+                    fig.append(cap)
+                parent.replace_with(fig)
+
+    return str(soup)
+
+
+def theme_toggle_svg() -> str:
+    return """        <div class="tema-toggle-container">
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <label class="switch" for="toggle-tema" aria-label="Alternar tema escuro/claro">
+            <input type="checkbox" id="toggle-tema" checked>
+            <span class="slider"></span>
+          </label>
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </div>"""
+
+
+def person_jsonld_obj() -> dict:
+    return {
+        "@type": "Person",
+        "name": AUTHOR_NAME,
+        "alternateName": AUTHOR_ALT,
+        "url": f"{SITE_URL}/",
+        "image": f"{SITE_URL}/img/foto_josedercysilva.jpg",
+        "jobTitle": "Computer Engineering Undergraduate & Systems / Fullstack Developer",
+        "affiliation": {
+            "@type": "CollegeOrUniversity",
+            "name": "Universidade Federal do Amazonas (UFAM)",
+        },
+        "sameAs": SAME_AS,
+    }
+
+
+def write_posts_data_js(posts: list[dict]) -> None:
+    js_entries = []
+    for p in posts:
+        entry = {
+            "slug": p["slug"],
+            "pubDate": p["pubDate"],
+            "tags": p["tags"],
+            "pt": p["pt"],
+            "en": p["en"],
+        }
+        js_entries.append(entry)
+    content = (
+        "// Gerado automaticamente por scripts/build.py a partir de posts/posts.json\n"
+        f"export const POSTS = {json.dumps(js_entries, ensure_ascii=False, indent=2)};\n"
+    )
+    (ROOT / "js" / "posts-data.js").write_text(content, encoding="utf-8")
+
+
+def build_article_page(post: dict, lang: str) -> str:
+    slug = post["slug"]
+    info = post[lang]
+    other_lang = "en" if lang == "pt" else "pt"
+    has_other = other_lang in post
+
+    html_lang = "pt-BR" if lang == "pt" else "en"
+    canonical_url = f"{SITE_URL}/{lang}/{slug}/"
+    alt_url_abs = f"{SITE_URL}/{other_lang}/{slug}/"
+    alt_url_rel = f"../../{other_lang}/{slug}/"
+    og_image_abs = f"{SITE_URL}/{post.get('ogImage', 'img/foto_josedercysilva.jpg')}"
+
+    nav_brand = "Publicações" if lang == "pt" else "Publications"
+    nav_home = "Início" if lang == "pt" else "Home"
+    nav_about = "Sobre" if lang == "pt" else "About"
+    nav_archive = "Arquivo" if lang == "pt" else "Archive"
+    about_href = "../../sobre.html" if lang == "pt" else "../../en/about/"
+    back_text = "← Voltar para todos os artigos" if lang == "pt" else "← Back to all articles"
+    trans_text = "🌐 Read this article in English →" if lang == "pt" else "🌐 Leia este artigo em Português →"
+    footer_text = (
+        "José Dercy • Construído com foco em simplicidade e conteúdo técnico."
+        if lang == "pt"
+        else "José Dercy • Built with focus on simplicity and technical substance."
+    )
+
+    date_formatted = format_date(post["pubDate"], lang, "long")
+    tags_html = "".join(f'<span class="tag">#{html.escape(t)}</span>' for t in post.get("tags", []))
+
+    md_path = ROOT / info["file"]
+    source_dir = str(Path(info["file"]).parent)
+    body_html = render_markdown(md_path, source_dir=source_dir, root_prefix="../../")
+
+    ld_article = {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": info["title"],
+        "description": info["description"],
+        "inLanguage": html_lang,
+        "datePublished": post["pubDate"],
+        "dateModified": post["pubDate"],
+        "url": canonical_url,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": canonical_url},
+        "image": og_image_abs,
+        "keywords": ", ".join(post.get("tags", [])),
+        "author": person_jsonld_obj(),
+    }
+    if post.get("repoUrl"):
+        ld_article["codeRepository"] = post["repoUrl"]
+
+    hreflang_links = [
+        f'  <link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/pt/{slug}/">',
+        f'  <link rel="alternate" hreflang="en" href="{SITE_URL}/en/{slug}/">',
+        f'  <link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/{slug}/">',
+    ]
+    article_tags_meta = "\n".join(
+        f'  <meta property="article:tag" content="{html.escape(t)}">' for t in post.get("tags", [])
+    )
+    pt_active = " ativo" if lang == "pt" else ""
+    en_active = " ativo" if lang == "en" else ""
+    trans_btn = (
+        f'<a href="{alt_url_rel}" id="post-translation-btn" class="tag" '
+        f'style="text-decoration: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;">'
+        f"{trans_text}</a>"
+        if has_other
+        else ""
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="{html_lang}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(info['title'])} | {AUTHOR_NAME}</title>
+  <meta name="description" content="{html.escape(info['description'])}">
+  <meta name="author" content="{AUTHOR_FULL} (José Dercy Silva)">
+  <meta name="keywords" content="{html.escape(', '.join(post.get('tags', [])))}">
+  <link rel="canonical" href="{canonical_url}">
+{chr(10).join(hreflang_links)}
+  <link rel="alternate" type="application/rss+xml" title="{AUTHOR_NAME} RSS Feed" href="{SITE_URL}/feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="{AUTHOR_NAME}">
+  <meta property="og:locale" content="{'pt_BR' if lang == 'pt' else 'en_US'}">
+  <meta property="og:locale:alternate" content="{'en_US' if lang == 'pt' else 'pt_BR'}">
+  <meta property="og:title" content="{html.escape(info['title'])}">
+  <meta property="og:description" content="{html.escape(info['description'])}">
+  <meta property="og:url" content="{canonical_url}">
+  <meta property="og:image" content="{og_image_abs}">
+  <meta property="article:published_time" content="{post['pubDate']}">
+  <meta property="article:author" content="{AUTHOR_FULL}">
+{article_tags_meta}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{html.escape(info['title'])}">
+  <meta name="twitter:description" content="{html.escape(info['description'])}">
+  <meta name="twitter:image" content="{og_image_abs}">
+  <script type="application/ld+json">
+  {json.dumps(ld_article, ensure_ascii=False, indent=2)}
+  </script>
+  <link rel="stylesheet" href="../../css/style.css?v={CSS_VER}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-static-page="post" data-page-lang="{lang}" data-alt-url="{alt_url_rel}">
+
+  <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
+  <header>
+    <div class="container nav-container">
+      <a href="../../index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">{nav_brand}</span><span class="accent-char">.</span></a>
+      <nav>
+        <a href="../../index.html" id="nav-home" data-i18n="nav.home">{nav_home}</a>
+        <a href="{about_href}" id="nav-about" data-i18n="nav.about">{nav_about}</a>
+        <a href="../../arquivo.html" id="nav-archive" data-i18n="nav.archive">{nav_archive}</a>
+
+        <!-- Seletor de Idioma -->
+        <div class="seletor-idioma">
+          <button id="btn-lang-pt" class="btn-idioma{pt_active}" type="button" aria-label="Português">PT</button>
+          <button id="btn-lang-en" class="btn-idioma{en_active}" type="button" aria-label="English">EN</button>
+        </div>
+
+        <!-- Interruptor de Tema (Sol - Pílula Verde - Lua) -->
+{theme_toggle_svg()}
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== LEITOR DE ARTIGO ==================== -->
+  <main class="container">
+    <article>
+      <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <a href="../../index.html" id="post-back-link" data-i18n="post.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
+            {back_text}
+          </a>
+
+          {trans_btn}
+        </div>
+
+        <div id="post-date" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+          {date_formatted}
+        </div>
+
+        <h1 id="post-title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem;">
+          {html.escape(info['title'])}
+        </h1>
+
+        <p id="post-desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
+          {html.escape(info['description'])}
+        </p>
+
+        <div id="post-tags" class="post-tags">
+          {tags_html}
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin-bottom: 2.5rem;" />
+
+      <!-- Conteúdo do Markdown pré-renderizado -->
+      <div id="post-body" class="prose">
+{body_html}
+      </div>
+    </article>
+  </main>
+
+  <!-- ==================== RODAPÉ ==================== -->
+  <footer>
+    <div class="container">
+      <p id="footer-text" data-i18n="footer.text">{footer_text}</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/verilog.min.js"></script>
+  <script type="module" src="../../js/main.js?v={JS_VER}"></script>
+</body>
+</html>
+"""
+
+
+def build_about_page(lang: str) -> str:
+    is_pt = lang == "pt"
+    html_lang = "pt-BR" if is_pt else "en"
+    root_prefix = "" if is_pt else "../../"
+    canonical_url = f"{SITE_URL}/sobre.html" if is_pt else f"{SITE_URL}/en/about/"
+    alt_url_rel = "en/about/" if is_pt else "../../sobre.html"
+
+    title = (
+        f"Sobre Mim | {AUTHOR_NAME} ({AUTHOR_FULL})"
+        if is_pt
+        else f"About Me | {AUTHOR_NAME} ({AUTHOR_FULL})"
+    )
+    desc = (
+        f"Perfil técnico, formação acadêmica na UFAM e projetos de engenharia de {AUTHOR_FULL} (José Dercy Silva)."
+        if is_pt
+        else f"Engineering profile, UFAM Computer Engineering background, and systems/fullstack projects by {AUTHOR_FULL} (José Dercy Silva)."
+    )
+
+    nav_brand = "Publicações" if is_pt else "Publications"
+    nav_home = "Início" if is_pt else "Home"
+    nav_about = "Sobre" if is_pt else "About"
+    nav_archive = "Arquivo" if is_pt else "Archive"
+    about_href = "sobre.html" if is_pt else "./"
+    back_text = "← Voltar para a página inicial" if is_pt else "← Back to home page"
+    trans_text = "🌐 Read this page in English →" if is_pt else "🌐 Leia esta página em Português →"
+    date_label = "Perfil de Engenharia & Bio" if is_pt else "Engineering Profile & Bio"
+    h1_text = "Sobre Mim" if is_pt else "About Me"
+    subtitle = (
+        "Estudante de Engenharia na UFAM • Desenvolvimento Fullstack de ponta a ponta & Sistemas de Baixo Nível"
+        if is_pt
+        else "Engineering Student at UFAM • End-to-End Fullstack Development & Low-Level Systems"
+    )
+    footer_text = (
+        "José Dercy • Construído com foco em simplicidade e conteúdo técnico."
+        if is_pt
+        else "José Dercy • Built with focus on simplicity and technical substance."
+    )
+
+    body_html = render_markdown(
+        ROOT / "posts" / "sobre" / f"{lang}.md",
+        source_dir="posts/sobre",
+        root_prefix=root_prefix,
+    )
+
+    ld_profile = {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": canonical_url,
+        "inLanguage": html_lang,
+        "mainEntity": person_jsonld_obj(),
+    }
+
+    pt_active = " ativo" if is_pt else ""
+    en_active = " ativo" if not is_pt else ""
+
+    return f"""<!DOCTYPE html>
+<html lang="{html_lang}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(title)}</title>
+  <meta name="description" content="{html.escape(desc)}">
+  <meta name="author" content="{AUTHOR_FULL} (José Dercy Silva)">
+  <link rel="canonical" href="{canonical_url}">
+  <link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/sobre.html">
+  <link rel="alternate" hreflang="en" href="{SITE_URL}/en/about/">
+  <link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/about/">
+  <link rel="alternate" type="application/rss+xml" title="{AUTHOR_NAME} RSS Feed" href="{SITE_URL}/feed.xml">
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="{AUTHOR_NAME}">
+  <meta property="og:locale" content="{'pt_BR' if is_pt else 'en_US'}">
+  <meta property="og:title" content="{html.escape(title)}">
+  <meta property="og:description" content="{html.escape(desc)}">
+  <meta property="og:url" content="{canonical_url}">
+  <meta property="og:image" content="{SITE_URL}/img/foto_josedercysilva.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{html.escape(title)}">
+  <meta name="twitter:description" content="{html.escape(desc)}">
+  <meta name="twitter:image" content="{SITE_URL}/img/foto_josedercysilva.jpg">
+  <script type="application/ld+json">
+  {json.dumps(ld_profile, ensure_ascii=False, indent=2)}
+  </script>
+  <link rel="stylesheet" href="{root_prefix}css/style.css?v={CSS_VER}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-static-page="about" data-page-lang="{lang}" data-alt-url="{alt_url_rel}">
+
+  <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
+  <header>
+    <div class="container nav-container">
+      <a href="{root_prefix}index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">{nav_brand}</span><span class="accent-char">.</span></a>
+      <nav>
+        <a href="{root_prefix}index.html" id="nav-home" data-i18n="nav.home">{nav_home}</a>
+        <a href="{about_href}" id="nav-about" class="active" data-i18n="nav.about">{nav_about}</a>
+        <a href="{root_prefix}arquivo.html" id="nav-archive" data-i18n="nav.archive">{nav_archive}</a>
+
+        <!-- Seletor de Idioma -->
+        <div class="seletor-idioma">
+          <button id="btn-lang-pt" class="btn-idioma{pt_active}" type="button" aria-label="Português">PT</button>
+          <button id="btn-lang-en" class="btn-idioma{en_active}" type="button" aria-label="English">EN</button>
+        </div>
+
+        <!-- Interruptor de Tema (Sol - Pílula Verde - Lua) -->
+{theme_toggle_svg()}
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== LEITOR / ARTIGO DE SOBRE MIM ==================== -->
+  <main class="container" id="about-page-container">
+    <article>
+      <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <a href="{root_prefix}index.html" id="about-back-link" data-i18n="about.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
+            {back_text}
+          </a>
+
+          <!-- Botão para alternar idioma dinamicamente -->
+          <a href="{alt_url_rel}" id="about-translation-btn" class="tag" style="text-decoration: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;">
+            {trans_text}
+          </a>
+        </div>
+
+        <div id="about-date" data-i18n="about.date" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+          {date_label}
+        </div>
+
+        <h1 id="about-title" data-i18n="about.title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem; font-weight: 700;">
+          {h1_text}
+        </h1>
+
+        <p id="about-desc" data-i18n="about.desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
+          {html.escape(subtitle)}
+        </p>
+
+        <div class="post-tags">
+          <span class="tag">#ufam</span>
+          <span class="tag">#engenharia</span>
+          <span class="tag">#baixo-nivel</span>
+          <span class="tag">#c</span>
+          <span class="tag">#kernel-linux</span>
+          <span class="tag">#fullstack</span>
+          <span class="tag">#pim</span>
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin-bottom: 2.5rem;" />
+
+      <!-- Conteúdo pré-renderizado de posts/sobre/{lang}.md -->
+      <div id="about-body" class="prose">
+{body_html}
+      </div>
+    </article>
+  </main>
+
+  <!-- ==================== RODAPÉ ==================== -->
+  <footer>
+    <div class="container">
+      <p id="footer-text" data-i18n="footer.text">{footer_text}</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <script type="module" src="{root_prefix}js/main.js?v={JS_VER}"></script>
+</body>
+</html>
+"""
+
+
+def update_index_html(posts: list[dict]) -> None:
+    posts_sorted = sorted(posts, key=lambda p: p["pubDate"], reverse=True)
+    recent = posts_sorted[:10]
+
+    s_data = UI_SKILLS["pt"]
+    cols_html = "\n".join(
+        f"""      <div class="skills-editorial-col">
+        <h4 class="skills-editorial-col-title">{col['title']}</h4>
+        <ul class="skills-editorial-list">
+          {"".join(f'<li>{html.escape(item)}</li>' for item in col['items'])}
+        </ul>
+      </div>"""
+        for col in s_data["columns"]
+    )
+    skills_inner = f"""      <div class="skills-editorial-label">{s_data['label']}</div>
+      <div class="skills-editorial-grid">
+{cols_html}
+      </div>"""
+
+    cards_html = "\n".join(
+        f"""        <a href="pt/{p['slug']}/" class="post-card">
+          <div class="post-card-date">{format_date(p['pubDate'], 'pt', 'long')}</div>
+          <div class="post-card-title">{html.escape(p['pt']['title'])}</div>
+          <div class="post-card-desc">{html.escape(p['pt']['description'])}</div>
+          <div class="post-tags">{"".join(f'<span class="tag">#{html.escape(t)}</span>' for t in p.get('tags', []))}</div>
+        </a>"""
+        for p in recent
+    )
+
+    ld_graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            person_jsonld_obj(),
+            {
+                "@type": "WebSite",
+                "name": f"{AUTHOR_NAME} — Publicações & Portfólio",
+                "url": f"{SITE_URL}/",
+                "inLanguage": ["pt-BR", "en"],
+                "author": {"@type": "Person", "name": AUTHOR_FULL},
+            },
+        ],
+    }
+
+    idx_path = ROOT / "index.html"
+    src = idx_path.read_text(encoding="utf-8")
+
+    # Ensure OpenGraph / RSS / hreflang + updated JSON-LD in <head>
+    head_block = f"""  <link rel="canonical" href="{SITE_URL}/">
+  <link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/">
+  <link rel="alternate" hreflang="x-default" href="{SITE_URL}/">
+  <link rel="alternate" type="application/rss+xml" title="{AUTHOR_NAME} RSS Feed" href="{SITE_URL}/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{AUTHOR_NAME}">
+  <meta property="og:title" content="{AUTHOR_NAME} | Engenharia de Software Fullstack &amp; Sistemas de Baixo Nível">
+  <meta property="og:description" content="Portfólio técnico de {AUTHOR_NAME} ({AUTHOR_FULL} / José Dercy Silva) — Engenharia de Software Fullstack, APIs, Linguagem C, C++17, Kernel Linux e Arquitetura de Hardware na UFAM.">
+  <meta property="og:url" content="{SITE_URL}/">
+  <meta property="og:image" content="{SITE_URL}/img/foto_josedercysilva.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{AUTHOR_NAME} | Engenharia de Software Fullstack &amp; Sistemas de Baixo Nível">
+  <meta name="twitter:image" content="{SITE_URL}/img/foto_josedercysilva.jpg">"""
+
+    src = re.sub(
+        r'  <link rel="canonical" href="https://josedercysilva\.github\.io/">[\s\S]*?(?=\n  <meta name="google-site-verification")',
+        head_block,
+        src,
+        count=1,
+    )
+    src = re.sub(
+        r'<script type="application/ld\+json">[\s\S]*?</script>',
+        f'<script type="application/ld+json">\n  {json.dumps(ld_graph, ensure_ascii=False, indent=2)}\n  </script>',
+        src,
+        count=1,
+    )
+    src = re.sub(
+        r'<section id="skills-section" class="skills-editorial-section">[\s\S]*?</section>',
+        f'<section id="skills-section" class="skills-editorial-section">\n{skills_inner}\n    </section>',
+        src,
+        count=1,
+    )
+    src = re.sub(
+        r'<span id="section-recent-counter" class="section-counter">.*?</span>',
+        f'<span id="section-recent-counter" class="section-counter">Exibindo {len(recent)} de {len(posts_sorted)} artigos</span>',
+        src,
+        count=1,
+    )
+    src = re.sub(
+        r'<div id="recent-posts-list">[\s\S]*?</div>\s*\n\s*<!-- Botão para o arquivo completo -->',
+        f'<div id="recent-posts-list">\n{cards_html}\n      </div>\n\n      <!-- Botão para o arquivo completo -->',
+        src,
+        count=1,
+    )
+    src = re.sub(
+        r'(<a href="arquivo\.html" id="archive-cta-btn" class="archive-btn">)[\s\S]*?(</a>)',
+        rf'\1Ver Arquivo Completo de Artigos ({len(posts_sorted)}) →\2',
+        src,
+        count=1,
+    )
+    src = re.sub(r'js/main\.js\?v=\d+', f'js/main.js?v={JS_VER}', src)
+    idx_path.write_text(src, encoding="utf-8")
+
+
+def update_arquivo_html(posts: list[dict]) -> None:
+    posts_sorted = sorted(posts, key=lambda p: p["pubDate"], reverse=True)
+    by_year: dict[str, list[dict]] = {}
+    for p in posts_sorted:
+        by_year.setdefault(p["pubDate"].split("-")[0], []).append(p)
+
+    years_html_parts = []
+    for year in sorted(by_year.keys(), reverse=True):
+        rows = []
+        for p in by_year[year]:
+            tags = "".join(
+                f'<span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#{html.escape(t)}</span>'
+                for t in p.get("tags", [])
+            )
+            rows.append(
+                f"""          <a href="pt/{p['slug']}/" class="archive-row">
+            <div>
+              <span class="archive-row-title">{html.escape(p['pt']['title'])}</span>
+              <div style="margin-top: 0.4rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">{tags}</div>
+            </div>
+            <span class="archive-row-date">{format_date(p['pubDate'], 'pt', 'short')}</span>
+          </a>"""
+            )
+        years_html_parts.append(
+            f"""        <div style="margin-bottom: 3rem;">
+          <h2 style="font-family: var(--font-mono); color: var(--accent); font-size: 1.3rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem;">
+            {year}
+          </h2>
+          <div>
+{chr(10).join(rows)}
+          </div>
+        </div>"""
+        )
+
+    arq_path = ROOT / "arquivo.html"
+    src = arq_path.read_text(encoding="utf-8")
+    src = re.sub(
+        r'<p id="archive-desc" style="color: var\(--text-muted\); font-size: 1\.05rem;">[\s\S]*?</p>',
+        f'<p id="archive-desc" style="color: var(--text-muted); font-size: 1.05rem;">\n        Índice cronológico de todos os artigos técnicos, relatórios de arquitetura e notas de engenharia ({len(posts_sorted)} publicações).\n      </p>',
+        src,
+        count=1,
+    )
+    src = re.sub(
+        r'<div id="archive-years-container">[\s\S]*?</div>\s*</main>',
+        f'<div id="archive-years-container">\n{chr(10).join(years_html_parts)}\n    </div>\n  </main>',
+        src,
+        count=1,
+    )
+    src = re.sub(r'js/main\.js\?v=\d+', f'js/main.js?v={JS_VER}', src)
+    arq_path.write_text(src, encoding="utf-8")
+
+
+def update_post_html(posts: list[dict]) -> None:
+    links = "\n".join(
+        f'          <li><a href="pt/{p["slug"]}/">{html.escape(p["pt"]["title"])} (PT)</a> · '
+        f'<a href="en/{p["slug"]}/">{html.escape(p["en"]["title"])} (EN)</a></li>'
+        for p in posts
+    )
+    noscript_block = (
+        f'<div id="post-body" class="prose">\n'
+        f'        <p style="color: var(--text-muted); font-family: var(--font-mono);">Redirecionando para o artigo...</p>\n'
+        f'        <noscript>\n'
+        f'          <p>Versões estáticas disponíveis:</p>\n'
+        f'          <ul>\n{links}\n          </ul>\n'
+        f'        </noscript>\n'
+        f'      </div>'
+    )
+    post_path = ROOT / "post.html"
+    src = post_path.read_text(encoding="utf-8")
+    src = re.sub(
+        r'<div id="post-body" class="prose">[\s\S]*?</div>\s*</article>',
+        f'{noscript_block}\n    </article>',
+        src,
+        count=1,
+    )
+    src = re.sub(r'js/main\.js\?v=\d+', f'js/main.js?v={JS_VER}', src)
+    post_path.write_text(src, encoding="utf-8")
+
+
+def write_sitemap(posts: list[dict]) -> None:
+    latest_date = max(p["pubDate"] for p in posts) if posts else "2026-12-13"
+    urls = [
+        f"""  <url>
+    <loc>{SITE_URL}/</loc>
+    <lastmod>{latest_date}</lastmod>
+    <priority>1.0</priority>
+  </url>""",
+        f"""  <url>
+    <loc>{SITE_URL}/sobre.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/sobre.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/about/"/>
+    <lastmod>{latest_date}</lastmod>
+    <priority>0.8</priority>
+  </url>""",
+        f"""  <url>
+    <loc>{SITE_URL}/en/about/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/sobre.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/about/"/>
+    <lastmod>{latest_date}</lastmod>
+    <priority>0.8</priority>
+  </url>""",
+        f"""  <url>
+    <loc>{SITE_URL}/arquivo.html</loc>
+    <lastmod>{latest_date}</lastmod>
+    <priority>0.7</priority>
+  </url>""",
+    ]
+
+    for p in posts:
+        slug = p["slug"]
+        for lang in ("pt", "en"):
+            urls.append(
+                f"""  <url>
+    <loc>{SITE_URL}/{lang}/{slug}/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/pt/{slug}/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}/en/{slug}/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/{slug}/"/>
+    <lastmod>{p['pubDate']}</lastmod>
+    <priority>0.9</priority>
+  </url>"""
+            )
+
+    urls.append(
+        f"""  <url>
+    <loc>{SITE_URL}/posts/mips-pipeline-verilog/simulador/simulador_de10_lite.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.7</priority>
+  </url>"""
+    )
+
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+        '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "\n".join(urls)
+        + "\n</urlset>\n"
+    )
+    (ROOT / "sitemap.xml").write_text(xml, encoding="utf-8")
+
+
+def write_feed_xml(posts: list[dict]) -> None:
+    posts_sorted = sorted(posts, key=lambda p: p["pubDate"], reverse=True)
+    items = []
+    for p in posts_sorted:
+        for lang in ("pt", "en"):
+            info = p[lang]
+            url = f"{SITE_URL}/{lang}/{p['slug']}/"
+            cats = "\n      ".join(f"<category>{html.escape(t)}</category>" for t in p.get("tags", []))
+            items.append(
+                f"""    <item>
+      <title>{html.escape(info['title'])}</title>
+      <link>{url}</link>
+      <guid isPermaLink="true">{url}</guid>
+      <pubDate>{format_rfc822(p['pubDate'])}</pubDate>
+      <description>{html.escape(info['description'])}</description>
+      {cats}
+    </item>"""
+            )
+
+    rss = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{AUTHOR_NAME} — Publicações Técnicas (PT/EN)</title>
+    <link>{SITE_URL}/</link>
+    <atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Relatórios técnicos de sistemas de baixo nível, C/C++17, Kernel Linux, arquitetura de hardware (Verilog/FPGA) e engenharia fullstack por {AUTHOR_FULL} (José Dercy Silva).</description>
+    <language>pt-BR</language>
+{chr(10).join(items)}
+  </channel>
+</rss>
+"""
+    (ROOT / "feed.xml").write_text(rss, encoding="utf-8")
+
+
+def write_llms_txt(posts: list[dict]) -> None:
+    lines = [
+        f"# {AUTHOR_NAME} ({AUTHOR_FULL} / José Dercy Silva)",
+        "",
+        "> Computer Engineering undergraduate at UFAM (Manaus, Brazil). Technical portfolio and engineering reports covering low-level systems (C/C++17, Linux Kernel, POSIX real-time), hardware architecture (Verilog HDL, Intel MAX 10 FPGA, Processing-in-Memory / CXL 3.0), and fullstack web development.",
+        "",
+        "## Profiles & Repositories",
+        "- Website: https://josedercysilva.github.io/",
+        "- GitHub: https://github.com/josedercysilva",
+        "- LinkedIn: https://www.linkedin.com/in/josedercysilva",
+        "- TabNews: https://www.tabnews.com.br/josedercysilva",
+        "- DEV Community: https://dev.to/josedercysilva",
+        "- Hacker News: https://news.ycombinator.com/user?id=josedercysilva",
+        "",
+        "## About",
+        f"- [Sobre Mim (PT-BR)]({SITE_URL}/sobre.html): Full engineering background and projects ([Markdown]({SITE_URL}/posts/sobre/pt.md))",
+        f"- [About Me (EN)]({SITE_URL}/en/about/): Full engineering background and projects ([Markdown]({SITE_URL}/posts/sobre/en.md))",
+        "",
+        "## Technical Articles",
+    ]
+    for p in sorted(posts, key=lambda x: x["pubDate"], reverse=True):
+        slug = p["slug"]
+        lines.append(
+            f"- [{p['en']['title']} (EN)]({SITE_URL}/en/{slug}/) ([Markdown]({SITE_URL}/{p['en']['file']})): {p['en']['description']}"
+        )
+        lines.append(
+            f"- [{p['pt']['title']} (PT-BR)]({SITE_URL}/pt/{slug}/) ([Markdown]({SITE_URL}/{p['pt']['file']})): {p['pt']['description']}"
+        )
+    lines.extend([
+        "",
+        "## Interactive Demos",
+        f"- [Terasic DE10-Lite MIPS Pipeline Live Simulator]({SITE_URL}/posts/mips-pipeline-verilog/simulador/simulador_de10_lite.html): Cycle-accurate browser simulator reproducing HEX5..HEX0, LEDR[9:0], and 431-cycle BCD execution from Icarus Verilog RTL traces.",
+        "",
+    ])
+    (ROOT / "llms.txt").write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> None:
+    posts = json.loads((ROOT / "posts" / "posts.json").read_text(encoding="utf-8"))
+
+    write_posts_data_js(posts)
+
+    for p in posts:
+        for lang in ("pt", "en"):
+            out_dir = ROOT / lang / p["slug"]
+            out_dir.mkdir(parents=True, exist_ok=True)
+            (out_dir / "index.html").write_text(build_article_page(p, lang), encoding="utf-8")
+
+    (ROOT / "sobre.html").write_text(build_about_page("pt"), encoding="utf-8")
+    en_about_dir = ROOT / "en" / "about"
+    en_about_dir.mkdir(parents=True, exist_ok=True)
+    (en_about_dir / "index.html").write_text(build_about_page("en"), encoding="utf-8")
+
+    update_index_html(posts)
+    update_arquivo_html(posts)
+    update_post_html(posts)
+    write_sitemap(posts)
+    write_feed_xml(posts)
+    write_llms_txt(posts)
+    print(f"Built {len(posts)} posts (PT + EN), about pages, index, archive, sitemap.xml, feed.xml, and llms.txt.")
+
+
+if __name__ == "__main__":
+    main()
