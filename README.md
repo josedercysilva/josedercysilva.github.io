@@ -31,13 +31,13 @@ Abra no navegador: `http://localhost:3000`
 ## Arquitetura do Projeto
 
 - **HTML (`*.html`)**: Estrutura das páginas e conteúdo principal da página inicial (`data-lang="pt"` / `data-lang="en"`).
-- **Markdown (`posts/{pt,en}/*.md`)**: Conteúdo editorial — artigos e página *Sobre Mim* (`sobre.md`).
+- **Markdown (`posts/<slug>/{pt,en}.md`)**: Conteúdo editorial — artigos (com imagens locais em `img/`) e página *Sobre Mim* (`posts/sobre/`).
 - **JavaScript (`js/`)**: Rótulos curtos de interface (`i18n.js`), metadados dos artigos (`posts-data.js`) e lógica de renderização (`main.js`).
 
 ```text
 josedercysilva.github.io/
 ├── index.html                  # Página inicial (Hero, Core Skills, Publicações)
-├── sobre.html                  # Página Sobre Mim (carrega posts/{pt,en}/sobre.md)
+├── sobre.html                  # Página Sobre Mim (carrega posts/sobre/{pt,en}.md)
 ├── arquivo.html                # Índice cronológico completo agrupado por ano
 ├── post.html                   # Leitor universal de artigos (?slug=...)
 ├── img/
@@ -49,10 +49,13 @@ josedercysilva.github.io/
 │   ├── i18n.js                 # Dicionário enxuto de UI (PT / EN) + dados de Core Skills
 │   └── posts-data.js           # Metadados dos artigos publicados
 └── posts/
-    ├── pt/                     # Conteúdo em Markdown (Português)
-    │   └── sobre.md            # Bio e contatos da página Sobre
-    └── en/                     # Conteúdo em Markdown (Inglês)
-        └── sobre.md            # Bio e contatos da página About
+    ├── sobre/                  # Bio e contatos da página Sobre
+    │   ├── pt.md
+    │   └── en.md
+    └── <slug>/                 # Pasta por artigo (ex: mips-pipeline-verilog/)
+        ├── pt.md
+        ├── en.md               # Opcional se o artigo ainda estiver só em PT
+        └── img/                # Imagens/SVGs referenciadas como img/arquivo.svg
 ```
 
 ---
@@ -76,25 +79,12 @@ josedercysilva.github.io/
 
 ## Como Adicionar um Novo Artigo
 
-1. Crie os arquivos Markdown em `posts/pt/<seu-slug>.md` e `posts/en/<seu-slug>.md`.
-2. Em `js/posts-data.js`, adicione uma nova entrada ao array `POSTS`:
+1. Crie os arquivos Markdown em `posts/<seu-slug>/pt.md` (e `en.md` se houver tradução) e coloque eventuais imagens em `posts/<seu-slug>/img/`, referenciando-as no Markdown como `![Legenda](img/diagrama.svg)`.
+2. Em `posts/posts.json`, adicione a entrada do novo artigo (`slug`, `pubDate`, `tags`, `repoUrl`, `ogImage`, `pt`, `en`).
+3. Execute o gerador estático (sem dependências npm):
 
-```javascript
-{
-  slug: 'novo-artigo',
-  pubDate: '2026-12-01',
-  tags: ['c', 'linux', 'kernel'],
-  pt: {
-    title: 'Título do Artigo em Português',
-    description: 'Resumo técnico do artigo.',
-    file: 'posts/pt/novo-artigo.md'
-  },
-  en: {
-    title: 'Article Title in English',
-    description: 'Technical summary of the article.',
-    file: 'posts/en/novo-artigo.md'
-  }
-}
+```bash
+python3 scripts/build.py
 ```
 
-O artigo aparecerá automaticamente na Home, no Arquivo Histórico e em `post.html?slug=novo-artigo`.
+O script pré-renderiza as páginas estáticas bilíngues (`pt/<slug>/`, `en/<slug>/`, `sobre.html`, `en/about/`), atualiza `index.html`, `arquivo.html` e `js/posts-data.js`, e gera `sitemap.xml`, `feed.xml` (RSS) e `llms.txt` com `hreflang`, OpenGraph e JSON-LD (`TechArticle`).
