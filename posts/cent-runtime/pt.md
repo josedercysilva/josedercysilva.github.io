@@ -22,10 +22,7 @@ Este relatório técnico documenta o contexto arquitetural, os gargalos físicos
 
 Na arquitetura clássica de computadores (Patterson & Hennessy, Cap. 5), a hierarquia de memória equilibra velocidade, capacidade e custo em níveis sucessivos:
 
-```text
-CPU / GPU  <--->  Cache L1  <--->  Cache L2  <--->  Cache L3  <--->  Memória Principal (DRAM)  <--->  SSD / Disco
- (mais rápida, menor capacidade)                                                   (mais lenta, maior capacidade)
-```
+![Hierarquia clássica de memória: da CPU/GPU ao armazenamento em disco e o gargalo na saída da DRAM](img/hierarquia_memoria.svg)
 
 Esse arranjo depende de localidade temporal e espacial: um bloco carregado da DRAM precisa ser reutilizado dezenas ou centenas de vezes nas caches antes de ser descartado. A inferência de LLMs rompe essa premissa na sua etapa mais longa.
 
@@ -64,28 +61,7 @@ Com isso, cada chip GDDR6-AiM consome os pesos diretamente na saída do Row Buff
 
 Em vez de utilizar GPUs dedicadas e interposers de HBM, o sistema CENT conecta uma CPU Host a 32 dispositivos CXL 3.0 por meio de um Switch CXL de 48 portas:
 
-```text
-                       +------------+
-                       |  Host CPU  |
-                       +-----+------+
-                             |
-                             v
-                   +--------------------+
-                   |   Switch CXL 3.0   |
-                   +---------+----------+
-                             |
-        +--------------------+--------------------+
-        |                    |                    |
-        v                    v                    v
-+---------------+    +---------------+    +---------------+
-| CXL Device #0 |    | CXL Device #1 | .. | CXL Device #31|
-+-------+-------+    +---------------+    +---------------+
-        |
-        +---> CXL Port + Inter-device Communication Controller
-        +---> Instruction Buffer (SRAM de 2 MB) -> PC -> Decoder
-        +---> PNM Units + Shared Buffer (64 KB)
-        +---> 16x PIM Ctrl ---> 16x GDDR6-PIM (32 canais por placa)
-```
+![Topologia CXL 3.0 e microarquitetura interna dos 32 dispositivos GDDR6-PIM no sistema CENT](img/topologia_cent_cxl.svg)
 
 Dentro de cada dispositivo CXL, o processamento é dividido em dois níveis:
 
@@ -115,16 +91,7 @@ Para validar a microarquitetura, os autores do CENT disponibilizaram o `aim_simu
 
 O `aim_simulator` compila um binário `ramulator2` (junto à biblioteca `libramulator.so`). Ele não é um runtime de redes neurais, mas um simulador discreto de eventos de hardware:
 
-```text
-  [ configs/gddr6_aim.yaml ] ──┐
-  (Parâmetros físicos:         │
-   32 canais, 16 bancos,       ├──► [ ramulator2 (aim_simulator) ] ──► Contadores de Silício
-   timings GDDR6, FRFCFS)      │                                       (ex: CH31_AiM_ISR_WR_GB_cycles,
-                               │                                        memory_system_cycles)
-  [ arquivo.trace ] ───────────┘
-  (Lista estática de comandos
-   textuais da CENT ISA)
-```
+![Fluxo de execução do simulador oficial aim_simulator baseado no Ramulator 2.0](img/fluxo_aim_simulator.svg)
 
 Ao ser executado via linha de comando (`ramulator2 -f configs/gddr6_aim.yaml -t arquivo.trace`), ele modela ciclo a ciclo acessos ao Row Buffer, conflitos de banco, escalonamento `FRFCFS`, refresh `AllBank` e instruções AiM nos 32 canais GDDR6-AiM, emitindo ao final os contadores de ciclos gastos por operação.
 
@@ -153,32 +120,7 @@ Para a arquitetura CENT, o hardware dispatcher implementado cumpre quatro funç�
 
 O `cent_runtime` estrutura esse dispatcher em duas camadas principais — Python (PyTorch/NumPy) e C++17 conectadas por uma C ABI estável (`libcent_runtime.so`) — além de um módulo opcional de integração com o `ramulator2`.
 
-```text
-+-----------------------------------------------------------------------------+
-| 1. CAMADA PYTHON (python/cent_runtime/)                                     |
-|    cent_runtime.matmul(x, W, layer_id=0, trace_path=None, simulate=False)   |
-|    - Valida GEMV (batch=1) em ops.py                                        |
-|    - Normaliza para float32 contíguo e extrai ponteiro via ctypes           |
-+--------------------------------------+--------------------------------------+
-                                       | ctypes (_bindings.py)
-                                       v
-======================= [ FRONTEIRA C ABI (extern "C") ] ======================
-| 2. CONTRATO PÚBLICO (include/cent/runtime_api.h -> build/libcent_runtime.so)|
-|    cent_dispatch_gemv(x, M, K, W, y, layer_id, trace_path, &telemetry)      |
-+--------------------------------------+--------------------------------------+
-                                       |
-          +----------------------------+----------------------------+
-          v                                                         v
-+-----------------------------------+     +-----------------------------------+
-| 3. MOTOR C++17 (src/)             |     | 4. COMPUTAÇÃO NUMÉRICA            |
-|  - topology.cpp   -> DVid/CHmask  |     |  - Laço row-major sobre W [M x K] |
-|  - sram_buffer.cpp -> SRAM 2 MB   |     |  - Acumulação FP64 -> saída FP32  |
-|  - isa_emitter.cpp -> Blocos PIM  |     |  - Grava direto no ponteiro 'y'   |
-+-----------------+-----------------+     +-----------------------------------+
-                  |
-                  +---> Pacotes binários (14 B) na SRAM + Hex Dump
-                  +---> Arquivo .trace (CENT ISA) ---> simulator.py -> ramulator2
-```
+![Arquitetura em camadas do cent_runtime: Python, fronteira C ABI, motor C++17 e integração com o Ramulator 2.0](img/arquitetura_cent_runtime.svg)
 
 ### 5.1. Camada Python (`python/cent_runtime/`)
 
