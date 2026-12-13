@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="622" height="416" viewBox="4 4 622 416">
+  <defs>
+    <marker id="arrowBlack" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#000000"/>
+    </marker>
+    <marker id="arrowBlue" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2e75b6"/>
+    </marker>
+    <marker id="arrowOrange" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#ed7d31"/>
+    </marker>
+  </defs>
+  <rect x="4" y="4" width="622" height="416" fill="#ffffff"/>
+  
+  <rect x="14" y="14" width="602" height="396" rx="0" fill="#ffffff" stroke="#1f3864" stroke-width="1.3"/>
+
+  <rect x="24" y="24" width="98" height="164" rx="0" fill="#ffffff" stroke="#1f3864" stroke-width="1.2"/>
+  <text x="73" y="42" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11" font-weight="bold" fill="#000000">Entradas</text>
+  <text x="73" y="56" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11" font-weight="bold" fill="#000000">DE10-Lite</text>
+  <line x1="30" y1="63" x2="116" y2="63" stroke="#1f3864" stroke-width="0.7"/>
+  <text x="73" y="79" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10" fill="#000000">50 MHz (PIN_P11)</text>
+  <text x="73" y="95" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10" fill="#000000">KEY[1:0], SW[9:0]</text>
+  <line x1="30" y1="104" x2="116" y2="104" stroke="#1f3864" stroke-width="0.7" stroke-dasharray="3,2"/>
+  <text x="73" y="120" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="9.8" font-weight="bold" fill="#000000">Condicionamento:</text>
+  <text x="73" y="137" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="9.8" fill="#000000">Sync 2-FF</text>
+  <text x="73" y="154" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="9.8" fill="#000000">Debounce (~20 ms)</text>
+  <text x="73" y="171" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="9.8" fill="#000000">POR (por_rst)</text>
+
+  <rect x="24" y="286" width="98" height="112" rx="0" fill="#ffffff" stroke="#1f3864" stroke-width="1.1"/>
+  <text x="73" y="303" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11" font-weight="bold" fill="#000000">Legenda</text>
+  <line x1="30" y1="309" x2="116" y2="309" stroke="#1f3864" stroke-width="0.7"/>
+  <path d="M 30 326 L 54 326" stroke="#000000" stroke-width="1.5" fill="none" marker-end="url(#arrowBlack)"/>
+  <text x="59" y="329" font-family="Times New Roman, Liberation Serif, serif" font-size="9.2" fill="#000000">Dados /</text>
+  <text x="59" y="339" font-family="Times New Roman, Liberation Serif, serif" font-size="9.2" fill="#000000">MMIO</text>
+  <path d="M 30 355 L 54 355" stroke="#2e75b6" stroke-width="1.5" fill="none" marker-end="url(#arrowBlue)"/>
+  <text x="59" y="358" font-family="Times New Roman, Liberation Serif, serif" font-size="9.2" fill="#000000">Telemetria</text>
+  <text x="59" y="368" font-family="Times New Roman, Liberation Serif, serif" font-size="9.2" fill="#000000">/ PC</text>
+  <path d="M 30 383 L 54 383" stroke="#ed7d31" stroke-width="1.5" stroke-dasharray="4,2.5" fill="none" marker-end="url(#arrowOrange)"/>
+  <text x="59" y="386" font-family="Times New Roman, Liberation Serif, serif" font-size="9.2" fill="#000000">Clock /</text>
+  <text x="59" y="395" font-family="Times New Roman, Liberation Serif, serif" font-size="9.2" fill="#000000">Controle</text>
+
+  <rect x="152" y="24" width="306" height="62" rx="0" fill="#fce4d6" stroke="#1f3864" stroke-width="1.2"/>
+  <text x="305" y="42" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11.8" font-weight="bold" fill="#000000">Controle de Clock (cpu_clk)</text>
+  <text x="305" y="59" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">Divisor registrado (50% duty, sem gated clock)</text>
+  <text x="305" y="75" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">SW[0] Pause/Run • SW[2:1]: Passo / 3 / 24 Hz / 25 MHz</text>
+
+  <rect x="152" y="106" width="306" height="62" rx="0" fill="#9dc3e6" stroke="#1f3864" stroke-width="1.2"/>
+  <text x="305" y="124" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11.8" font-weight="bold" fill="#000000">ROM (sort_fpga_soc.bin — 57 instr.)</text>
+  <text x="305" y="141" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">Prólogo lê MMIO (0x3E0..0x3F4) → ram[0..5], jal sort</text>
+  <text x="305" y="157" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">12/16 instruções da ISA (0 NOPs) → halt</text>
+
+  <rect x="152" y="194" width="306" height="110" rx="0" fill="#ffffff" stroke="#1f3864" stroke-width="1.4"/>
+  <text x="305" y="211" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="12" font-weight="bold" fill="#000000">SoC mips_pipeline_soc.v</text>
+  <rect x="165" y="218" width="48" height="26" rx="0" fill="#dae3f3" stroke="#1f3864" stroke-width="1.0"/><text x="189" y="235" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11" font-weight="bold" fill="#000000">IF</text><path d="M 213 231 L 221 231" stroke="#000000" stroke-width="1.2" fill="none" stroke-linejoin="miter" marker-end="url(#arrowBlack)"/><rect x="223" y="218" width="48" height="26" rx="0" fill="#dae3f3" stroke="#1f3864" stroke-width="1.0"/><text x="247" y="235" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11" font-weight="bold" fill="#000000">ID</text><path d="M 271 231 L 279 231" stroke="#000000" stroke-width="1.2" fill="none" stroke-linejoin="miter" marker-end="url(#arrowBlack)"/><rect x="281" y="218" width="48" height="26" rx="0" fill="#f8cbad" stroke="#1f3864" stroke-width="1.0"/><text x="305" y="235" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11" font-weight="bold" fill="#000000">EX</text><path d="M 329 231 L 337 231" stroke="#000000" stroke-width="1.2" fill="none" stroke-linejoin="miter" marker-end="url(#arrowBlack)"/><rect x="339" y="218" width="48" height="26" rx="0" fill="#f8cbad" stroke="#1f3864" stroke-width="1.0"/><text x="363" y="235" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11" font-weight="bold" fill="#000000">MEM</text><path d="M 387 231 L 395 231" stroke="#000000" stroke-width="1.2" fill="none" stroke-linejoin="miter" marker-end="url(#arrowBlack)"/><rect x="397" y="218" width="48" height="26" rx="0" fill="#dae3f3" stroke="#1f3864" stroke-width="1.0"/><text x="421" y="235" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11" font-weight="bold" fill="#000000">WB</text>
+  <text x="305" y="268" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">19 módulos Golden RTL (src/) + Mux MMIO (MEM)</text>
+  <text x="305" y="289" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" font-style="italic" fill="#334155">Forwarding Unit  •  Hazard Load-Use  •  Control Flush</text>
+
+  <rect x="152" y="336" width="306" height="62" rx="0" fill="#dae3f3" stroke="#1f3864" stroke-width="1.2"/>
+  <text x="305" y="354" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11.5" font-weight="bold" fill="#000000">Gerador LFSR 32 bits (lfsr_vec_gen.v)</text>
+  <text x="305" y="371" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">SW[3]=0: vetor padrão [9, 5, 8, 2, 7, 1]</text>
+  <text x="305" y="387" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">SW[3]=1: sorteio pseudoaleatório (0..9) @ 50 MHz</text>
+
+  <rect x="482" y="106" width="124" height="128" rx="0" fill="#9dc3e6" stroke="#1f3864" stroke-width="1.2"/>
+  <text x="544" y="125" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11.2" font-weight="bold" fill="#000000">Espelho vec[0..5]</text>
+  <line x1="490" y1="132" x2="598" y2="132" stroke="#1f3864" stroke-width="0.7"/>
+  <text x="544" y="149" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">Monitora sw</text>
+  <text x="544" y="164" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">(0x00..0x14)</text>
+  <text x="544" y="182" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">DP (4 ciclos) nos</text>
+  <text x="544" y="196" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">swaps + BCD sem 0s</text>
+  <text x="544" y="222" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.5" font-weight="bold" fill="#000000">→ HEX5..HEX0</text>
+
+  <rect x="482" y="256" width="124" height="142" rx="0" fill="#e2efda" stroke="#1f3864" stroke-width="1.2"/>
+  <text x="544" y="275" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="11.2" font-weight="bold" fill="#000000">Telemetria RTL</text>
+  <line x1="490" y1="282" x2="598" y2="282" stroke="#1f3864" stroke-width="0.7"/>
+  <text x="544" y="305" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">DONE, RAM_WR,</text>
+  <text x="544" y="324" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">STALL, FLUSH,</text>
+  <text x="544" y="343" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.2" fill="#000000">RUN e PC[6:2]</text>
+  <text x="544" y="382" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="10.5" font-weight="bold" fill="#000000">→ LEDR[9:0]</text>
+
+  <path d="M 122 55 L 150 55" stroke="#ed7d31" stroke-width="1.5" fill="none" stroke-linejoin="miter" stroke-dasharray="4,2.5" marker-end="url(#arrowOrange)"/>
+  <path d="M 170 86 L 170 96 L 142 96 L 142 244 L 150 244" stroke="#ed7d31" stroke-width="1.5" fill="none" stroke-linejoin="miter" stroke-dasharray="4,2.5" marker-end="url(#arrowOrange)"/>
+  <path d="M 122 174 L 132 174 L 132 367 L 150 367" stroke="#ed7d31" stroke-width="1.5" fill="none" stroke-linejoin="miter" stroke-dasharray="4,2.5" marker-end="url(#arrowOrange)"/>
+  <path d="M 250 194 L 250 170" stroke="#2e75b6" stroke-width="1.5" fill="none" stroke-linejoin="miter" marker-end="url(#arrowBlue)"/>
+  <path d="M 354 168 L 354 192" stroke="#000000" stroke-width="1.5" fill="none" stroke-linejoin="miter" marker-end="url(#arrowBlack)"/>
+  <path d="M 305 336 L 305 306" stroke="#000000" stroke-width="1.5" fill="none" stroke-linejoin="miter" marker-end="url(#arrowBlack)"/>
+  <path d="M 458 224 L 470 224 L 470 170 L 480 170" stroke="#000000" stroke-width="1.5" fill="none" stroke-linejoin="miter" marker-end="url(#arrowBlack)"/>
+  <path d="M 458 276 L 470 276 L 470 327 L 480 327" stroke="#2e75b6" stroke-width="1.5" fill="none" stroke-linejoin="miter" marker-end="url(#arrowBlue)"/>
+  <text x="137" y="135" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="9" fill="#000000" transform="rotate(-90 137 135)">cpu_clk</text>
+  <text x="143" y="310" text-anchor="middle" font-family="Times New Roman, Liberation Serif, serif" font-size="8.8" fill="#000000" transform="rotate(-90 143 310)">SW[3], 50 MHz</text>
+  <text x="242" y="185" text-anchor="end" font-family="Times New Roman, Liberation Serif, serif" font-size="10" fill="#000000">PC</text>
+  <text x="362" y="185" text-anchor="start" font-family="Times New Roman, Liberation Serif, serif" font-size="10" fill="#000000">instr[31:0]</text>
+  <text x="313" y="324" text-anchor="start" font-family="Times New Roman, Liberation Serif, serif" font-size="9.8" font-weight="bold" fill="#000000">MMIO (0x3E0..0x3F4)</text>
+  
+
+</svg>
