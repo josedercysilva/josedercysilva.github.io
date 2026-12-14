@@ -30,32 +30,44 @@ Abra no navegador: `http://localhost:3000`
 
 ## Arquitetura do Projeto
 
-- **HTML (`*.html`)**: Estrutura das páginas e conteúdo principal da página inicial (`data-lang="pt"` / `data-lang="en"`).
-- **Markdown (`posts/<slug>/{pt,en}.md`)**: Conteúdo editorial — artigos (com imagens locais em `img/`) e página *Sobre Mim* (`posts/sobre/`).
-- **JavaScript (`js/`)**: Rótulos curtos de interface (`i18n.js`), metadados dos artigos (`posts-data.js`) e lógica de renderização (`main.js`).
+- **HTML (`*.html`, `pt/`, `en/`)**: Estrutura das páginas dinâmicas (`index.html`, `arquivo.html`, `post.html`) e páginas estáticas pré-renderizadas bilíngues (`pt/<slug>/`, `en/<slug>/`, `projetos.html`, `en/projects/`, `sobre.html`, `en/about/`).
+- **Markdown & Metadados (`posts/`)**: Conteúdo editorial em `posts/<slug>/{pt,en}.md` (com mídias locais em `img/`), `posts/sobre/` e catálogos `posts/posts.json` e `posts/projects.json`.
+- **JavaScript (`js/`)**: Rótulos de interface (`i18n.js`), metadados gerados (`posts-data.js`, `projects-data.js`) e lógica de renderização, tema, idioma e lightbox de vídeo (`main.js`).
+- **Build & SEO (`scripts/build.py`)**: Gerador estático em Python puro que pré-renderiza as rotas bilíngues, páginas de compartilhamento de vídeo (`video/<id>/`), `sitemap.xml`, `feed.xml` e `llms.txt`.
 
 ```text
 josedercysilva.github.io/
-├── index.html                  # Página inicial (Hero, Core Skills, Publicações)
-├── sobre.html                  # Página Sobre Mim (carrega posts/sobre/{pt,en}.md)
-├── arquivo.html                # Índice cronológico completo agrupado por ano
-├── post.html                   # Leitor universal de artigos (?slug=...)
+├── .nojekyll                   # Desativa processamento Jekyll no GitHub Pages
+├── index.html                  # Página inicial (Hero, Projetos no GitHub, Core Skills, Publicações)
+├── projetos.html               # Hub de projetos open-source (PT-BR)
+├── arquivo.html                # Índice cronológico completo de artigos
+├── sobre.html                  # Página Sobre Mim (PT-BR)
+├── post.html                   # Leitor legado (?slug=...) com redirecionamento para rota estática
+├── pt/<slug>/                  # Artigos estáticos em PT-BR (+ video/<id>/ compartilhável)
+├── en/
+│   ├── projects/               # Hub de projetos open-source (EN)
+│   ├── about/                  # Página About Me (EN)
+│   └── <slug>/                 # Artigos estáticos em EN (+ video/<id>/ compartilhável)
 ├── img/
 │   └── foto_josedercysilva.jpg # Foto do perfil
 ├── css/
 │   └── style.css               # Estilos minimalistas + Temas (Dark Charcoal / Light Papel)
 ├── js/
-│   ├── main.js                 # Controlador: tema, i18n via data-i18n, fetch e renderização
-│   ├── i18n.js                 # Dicionário enxuto de UI (PT / EN) + dados de Core Skills
-│   └── posts-data.js           # Metadados dos artigos publicados
-└── posts/
-    ├── sobre/                  # Bio e contatos da página Sobre
-    │   ├── pt.md
-    │   └── en.md
-    └── <slug>/                 # Pasta por artigo (ex: mips-pipeline-verilog/)
-        ├── pt.md
-        ├── en.md               # Opcional se o artigo ainda estiver só em PT
-        └── img/                # Imagens/SVGs referenciadas como img/arquivo.svg
+│   ├── main.js                 # Controlador: tema, i18n, renderização e lightbox de vídeo
+│   ├── i18n.js                 # Dicionário de UI (PT / EN) + dados de Core Skills
+│   ├── posts-data.js           # Metadados dos artigos publicados (gerado pelo build)
+│   └── projects-data.js        # Metadados dos projetos no GitHub (gerado pelo build)
+├── posts/
+│   ├── posts.json              # Catálogo fonte dos artigos
+│   ├── projects.json           # Catálogo fonte dos projetos no GitHub
+│   ├── sobre/                  # Bio e contatos da página Sobre ({pt,en}.md)
+│   └── <slug>/                 # Pasta por artigo ({pt,en}.md + img/)
+├── scripts/
+│   └── build.py                # Gerador estático HTML/SEO/RSS/llms.txt (Python puro)
+├── sitemap.xml                 # Sitemap XML com hreflang PT/EN
+├── feed.xml                    # Feed RSS 2.0
+├── robots.txt                  # Regras de rastreamento e ponteiro para sitemap.xml
+└── llms.txt                    # Resumo estruturado para LLMs e crawlers de IA
 ```
 
 ---
@@ -72,8 +84,8 @@ josedercysilva.github.io/
 3. **Bilinguismo Nativo (PT / EN):**
    - Seletor de idioma no cabeçalho (`PT | EN`) com detecção inicial pelo `navigator.language` e troca instantânea sem recarregar a página.
 
-4. **Leitor de Markdown Client-Side:**
-   - Renderiza os arquivos `.md` diretamente no navegador usando `marked.min.js`, com parser de fallback offline e remoção automática de `frontmatter`.
+4. **Pré-renderização Estática & Leitor Markdown:**
+   - Páginas de artigos, projetos e bio são pré-renderizadas em HTML estático bilíngue via `scripts/build.py` (com OpenGraph, `hreflang` e JSON-LD), mantendo suporte a vídeos com link próprio e lightbox sobre o artigo, além de fallback client-side com `marked.min.js`.
 
 ---
 
@@ -87,4 +99,11 @@ josedercysilva.github.io/
 python3 scripts/build.py
 ```
 
-O script pré-renderiza as páginas estáticas bilíngues (`pt/<slug>/`, `en/<slug>/`, `sobre.html`, `en/about/`), atualiza `index.html`, `arquivo.html` e `js/posts-data.js`, e gera `sitemap.xml`, `feed.xml` (RSS) e `llms.txt` com `hreflang`, OpenGraph e JSON-LD (`TechArticle`).
+O script pré-renderiza as páginas estáticas bilíngues (`pt/<slug>/`, `en/<slug>/`, `sobre.html`, `en/about/`, `projetos.html`, `en/projects/`), atualiza `index.html`, `arquivo.html`, `js/posts-data.js` e `js/projects-data.js`, e gera `sitemap.xml`, `feed.xml` (RSS) e `llms.txt` com `hreflang`, OpenGraph e JSON-LD (`TechArticle`, `SoftwareSourceCode`).
+
+---
+
+## Como Adicionar um Novo Projeto
+
+1. Em `posts/projects.json`, adicione a entrada do repositório (`id`, `pinned: true` para exibir na Home, `repo`, `repoUrl`, `languages`, `tags`, `pt`, `en` e opcionalmente `articleSlug`, `demoUrl`, `videoId`).
+2. Execute `python3 scripts/build.py` para atualizar a grade da Home, `projetos.html`, `en/projects/`, `sitemap.xml` e `llms.txt`.
