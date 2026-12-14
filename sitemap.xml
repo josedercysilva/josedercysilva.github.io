@@ -23,6 +23,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://josedercysilva.github.io/projetos.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/projetos.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/projects/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/projects/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://josedercysilva.github.io/en/projects/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/projetos.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/projects/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/projects/"/>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://josedercysilva.github.io/arquivo.html</loc>
     <lastmod>2026-12-13</lastmod>
     <priority>0.7</priority>

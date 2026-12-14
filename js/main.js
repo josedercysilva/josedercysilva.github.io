@@ -1,5 +1,6 @@
 import { POSTS } from './posts-data.js?v=9';
-import { UI } from './i18n.js?v=8';
+import { PROJECTS } from './projects-data.js?v=2';
+import { UI } from './i18n.js?v=11';
 
 /* =========================================================
    ESTADO GLOBAL DA APLICAÇÃO
@@ -300,6 +301,45 @@ function renderizarHome() {
     `;
   }
 
+  // Projetos no GitHub (Estilo gitprofile)
+  const pinnedGrid = document.getElementById('pinned-projects-grid');
+  const pinnedProjects = PROJECTS.filter((p) => p.pinned !== false);
+  const elProjectsSub = document.getElementById('section-projects-subtitle');
+  if (elProjectsSub) {
+    elProjectsSub.textContent = t['section.projects.subtitle'].replace('{count}', String(pinnedProjects.length));
+  }
+  if (pinnedGrid) {
+    pinnedGrid.innerHTML = pinnedProjects.map((p) => {
+      const info = p[currentLang] || p.pt;
+      const shortName = p.repo.split('/').pop();
+      const primaryLang = p.primaryLanguage || (p.languages && p.languages[0]) || '';
+      const langColor = p.languageColor || '#64ffda';
+      return `
+        <a href="${p.repoUrl}" target="_blank" rel="noopener noreferrer" class="gitprofile-project-card">
+          <div>
+            <div class="gp-card-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+              <span>${shortName}</span>
+            </div>
+            <p class="gp-card-desc">${info.shortDesc}</p>
+          </div>
+          <div class="gp-card-meta">
+            <span>GitHub ↗</span>
+            <span class="gp-lang"><span class="gp-lang-dot" style="background: ${langColor};"></span>${primaryLang}</span>
+          </div>
+        </a>
+      `;
+    }).join('');
+  }
+  const elProjectsCta = document.getElementById('projects-cta-btn');
+  const projectsHref = currentLang === 'en' ? 'en/projects/' : 'projetos.html';
+  if (elProjectsCta) {
+    elProjectsCta.textContent = t['projects.seeAll'];
+    elProjectsCta.setAttribute('href', projectsHref);
+  }
+  const navProjects = document.getElementById('nav-projects');
+  if (navProjects) navProjects.setAttribute('href', projectsHref);
+
   // Publicações Recentes
   const postsOrdenados = [...POSTS].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
   const recentPosts = postsOrdenados.slice(0, 10);
@@ -418,6 +458,8 @@ function renderizarArquivo() {
 
   const navAbout = document.getElementById('nav-about');
   if (navAbout) navAbout.setAttribute('href', currentLang === 'en' ? 'en/about/' : 'sobre.html');
+  const navProjects = document.getElementById('nav-projects');
+  if (navProjects) navProjects.setAttribute('href', currentLang === 'en' ? 'en/projects/' : 'projetos.html');
 }
 
 async function renderizarPost() {
@@ -760,14 +802,17 @@ function renderizarPagina() {
 function atualizarNavAtiva() {
   const path = window.location.pathname;
   const navHome = document.getElementById('nav-home');
+  const navProjects = document.getElementById('nav-projects');
   const navAbout = document.getElementById('nav-about');
   const navArchive = document.getElementById('nav-archive');
 
-  [navHome, navAbout, navArchive].forEach((el) => {
+  [navHome, navProjects, navAbout, navArchive].forEach((el) => {
     if (el) el.classList.remove('active');
   });
 
-  if (path.includes('arquivo.html')) {
+  if (path.includes('projetos.html') || path.includes('/en/projects/')) {
+    if (navProjects) navProjects.classList.add('active');
+  } else if (path.includes('arquivo.html')) {
     if (navArchive) navArchive.classList.add('active');
   } else if (path.includes('sobre.html') || path.includes('/en/about/')) {
     if (navAbout) navAbout.classList.add('active');
@@ -825,7 +870,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (staticPage) {
     const outroIdioma = currentLang === 'pt' ? 'en' : 'pt';
-    const altBtn = document.getElementById('post-translation-btn') || document.getElementById('about-translation-btn');
+    const altBtn = document.getElementById('post-translation-btn') || document.getElementById('about-translation-btn') || document.getElementById('projects-translation-btn');
     if (altBtn) {
       altBtn.addEventListener('click', (e) => {
         if (document.body.dataset.altUrl) {

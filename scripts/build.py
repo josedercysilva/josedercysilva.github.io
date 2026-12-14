@@ -16,8 +16,8 @@ from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://josedercysilva.github.io"
-CSS_VER = "11"
-JS_VER = "15"
+CSS_VER = "13"
+JS_VER = "19"
 
 AUTHOR_NAME = "José Dercy"
 AUTHOR_FULL = "José Dercy Vieira da Silva Filho"
@@ -352,6 +352,84 @@ def write_posts_data_js(posts: list[dict]) -> None:
     (ROOT / "js" / "posts-data.js").write_text(content, encoding="utf-8")
 
 
+def write_projects_data_js(projects: list[dict]) -> None:
+    content = (
+        "// Gerado automaticamente por scripts/build.py a partir de posts/projects.json\n"
+        f"export const PROJECTS = {json.dumps(projects, ensure_ascii=False, indent=2)};\n"
+    )
+    (ROOT / "js" / "projects-data.js").write_text(content, encoding="utf-8")
+
+
+def repo_icon_svg() -> str:
+    return (
+        '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">'
+        '<path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/>'
+        "</svg>"
+    )
+
+
+def project_links_html(proj: dict, lang: str, root_prefix: str = "") -> str:
+    info = proj[lang]
+    gh_label = "GitHub ↗"
+    art_label = "Artigo →" if lang == "pt" else "Article →"
+    demo_label = f"{info.get('demoLabel', 'Simulador' if lang == 'pt' else 'Simulator')} →"
+    video_label = f"{info.get('videoLabel', 'Vídeo' if lang == 'pt' else 'Video')} →"
+
+    pills = [
+        f'<a href="{html.escape(proj["repoUrl"], quote=True)}" target="_blank" rel="noopener noreferrer" class="project-link-pill primary">{gh_label}</a>'
+    ]
+    if proj.get("articleSlug"):
+        art_href = f"{root_prefix}{lang}/{proj['articleSlug']}/"
+        pills.append(f'<a href="{art_href}" class="project-link-pill">{art_label}</a>')
+    if proj.get("demoUrl"):
+        demo_href = f"{root_prefix}{proj['demoUrl']}"
+        pills.append(f'<a href="{demo_href}" class="project-link-pill">{demo_label}</a>')
+    if proj.get("articleSlug") and proj.get("videoId"):
+        vid_href = f"{root_prefix}{lang}/{proj['articleSlug']}/video/{proj['videoId']}/"
+        pills.append(f'<a href="{vid_href}" class="project-link-pill">{video_label}</a>')
+    return '<div class="project-card-links">' + "".join(pills) + "</div>"
+
+
+def github_octocat_svg() -> str:
+    return (
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+        '<path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>'
+        "</svg>"
+    )
+
+
+def link_chain_svg() -> str:
+    return (
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>'
+        '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>'
+        "</svg>"
+    )
+
+
+def render_pinned_projects_html(projects: list[dict], lang: str = "pt") -> str:
+    pinned = [p for p in projects if p.get("pinned", True)]
+    cards = []
+    for p in pinned:
+        info = p[lang]
+        short_name = p["repo"].split("/")[-1]
+        primary_lang = p.get("primaryLanguage") or (p.get("languages") or [""])[0]
+        lang_color = p.get("languageColor") or "#64ffda"
+        cards.append(
+            f"""        <a href="{html.escape(p['repoUrl'], quote=True)}" target="_blank" rel="noopener noreferrer" class="gitprofile-project-card">
+          <div>
+            <div class="gp-card-title">{link_chain_svg()}<span>{html.escape(short_name)}</span></div>
+            <p class="gp-card-desc">{html.escape(info['shortDesc'])}</p>
+          </div>
+          <div class="gp-card-meta">
+            <span>GitHub ↗</span>
+            <span class="gp-lang"><span class="gp-lang-dot" style="background: {html.escape(lang_color, quote=True)};"></span>{html.escape(primary_lang)}</span>
+          </div>
+        </a>"""
+        )
+    return "\n".join(cards)
+
+
 def build_article_page(post: dict, lang: str) -> tuple[str, list[dict]]:
     slug = post["slug"]
     info = post[lang]
@@ -366,8 +444,10 @@ def build_article_page(post: dict, lang: str) -> tuple[str, list[dict]]:
 
     nav_brand = "Publicações" if lang == "pt" else "Publications"
     nav_home = "Início" if lang == "pt" else "Home"
+    nav_projects = "Projetos" if lang == "pt" else "Projects"
     nav_about = "Sobre" if lang == "pt" else "About"
     nav_archive = "Artigos" if lang == "pt" else "Articles"
+    projects_href = "../../projetos.html" if lang == "pt" else "../../en/projects/"
     about_href = "../../sobre.html" if lang == "pt" else "../../en/about/"
     back_text = "← Voltar para todos os artigos" if lang == "pt" else "← Back to all articles"
     trans_text = "🌐 Read this article in English →" if lang == "pt" else "🌐 Leia este artigo em Português →"
@@ -485,8 +565,9 @@ def build_article_page(post: dict, lang: str) -> tuple[str, list[dict]]:
       <a href="../../index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">{nav_brand}</span><span class="accent-char">.</span></a>
       <nav>
         <a href="../../index.html" id="nav-home" data-i18n="nav.home">{nav_home}</a>
-        <a href="{about_href}" id="nav-about" data-i18n="nav.about">{nav_about}</a>
+        <a href="{projects_href}" id="nav-projects" data-i18n="nav.projects">{nav_projects}</a>
         <a href="../../arquivo.html" id="nav-archive" data-i18n="nav.archive">{nav_archive}</a>
+        <a href="{about_href}" id="nav-about" data-i18n="nav.about">{nav_about}</a>
 
         <!-- Seletor de Idioma -->
         <div class="seletor-idioma">
@@ -689,8 +770,10 @@ def build_about_page(lang: str) -> str:
 
     nav_brand = "Publicações" if is_pt else "Publications"
     nav_home = "Início" if is_pt else "Home"
+    nav_projects = "Projetos" if is_pt else "Projects"
     nav_about = "Sobre" if is_pt else "About"
     nav_archive = "Artigos" if is_pt else "Articles"
+    projects_href = "projetos.html" if is_pt else "../../en/projects/"
     about_href = "sobre.html" if is_pt else "./"
     back_text = "← Voltar para a página inicial" if is_pt else "← Back to home page"
     trans_text = "🌐 Read this page in English →" if is_pt else "🌐 Leia esta página em Português →"
@@ -764,8 +847,9 @@ def build_about_page(lang: str) -> str:
       <a href="{root_prefix}index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">{nav_brand}</span><span class="accent-char">.</span></a>
       <nav>
         <a href="{root_prefix}index.html" id="nav-home" data-i18n="nav.home">{nav_home}</a>
-        <a href="{about_href}" id="nav-about" class="active" data-i18n="nav.about">{nav_about}</a>
+        <a href="{projects_href}" id="nav-projects" data-i18n="nav.projects">{nav_projects}</a>
         <a href="{root_prefix}arquivo.html" id="nav-archive" data-i18n="nav.archive">{nav_archive}</a>
+        <a href="{about_href}" id="nav-about" class="active" data-i18n="nav.about">{nav_about}</a>
 
         <!-- Seletor de Idioma -->
         <div class="seletor-idioma">
@@ -842,7 +926,213 @@ def build_about_page(lang: str) -> str:
     return html_doc
 
 
-def update_index_html(posts: list[dict]) -> None:
+def build_projects_page(projects: list[dict], lang: str) -> str:
+    is_pt = lang == "pt"
+    html_lang = "pt-BR" if is_pt else "en"
+    root_prefix = "" if is_pt else "../../"
+    canonical_url = f"{SITE_URL}/projetos.html" if is_pt else f"{SITE_URL}/en/projects/"
+    alt_url_rel = "en/projects/" if is_pt else "../../projetos.html"
+
+    title = (
+        f"Projetos | {AUTHOR_NAME} ({AUTHOR_FULL})"
+        if is_pt
+        else f"Projects | {AUTHOR_NAME} ({AUTHOR_FULL})"
+    )
+    desc = (
+        "Projetos open-source e implementações técnicas de José Dercy: processador MIPS 32-bits em Verilog HDL na FPGA DE10-Lite, runtime C++17 e PyTorch para arquitetura CENT (PIM sobre CXL 3.0) e sistemas de baixo nível."
+        if is_pt
+        else "Open-source projects and technical implementations by José Dercy: 32-bit pipelined MIPS processor in Verilog HDL on DE10-Lite FPGA, C++17 runtime and PyTorch bridge for CENT (PIM over CXL 3.0), and low-level systems."
+    )
+
+    nav_brand = "Publicações" if is_pt else "Publications"
+    nav_home = "Início" if is_pt else "Home"
+    nav_projects = "Projetos" if is_pt else "Projects"
+    nav_archive = "Artigos" if is_pt else "Articles"
+    nav_about = "Sobre" if is_pt else "About"
+    projects_href = "projetos.html" if is_pt else "./"
+    about_href = "sobre.html" if is_pt else "../../en/about/"
+    back_text = "← Voltar para a página inicial" if is_pt else "← Back to home"
+    trans_text = "🌐 View this page in English →" if is_pt else "🌐 Ver esta página em Português →"
+    h1_text = "Projetos" if is_pt else "Projects"
+    subtitle = (
+        "Repositórios e implementações técnicas em Arquitetura de Hardware (Verilog/MIPS/FPGA), Sistemas de Baixo Nível (C/C++17, PIM/CXL, PyTorch) e Engenharia de Software."
+        if is_pt
+        else "Open-source repositories and technical implementations in Hardware Architecture (Verilog/MIPS/FPGA), Low-Level Systems (C/C++17, PIM/CXL, PyTorch), and Software Engineering."
+    )
+    more_gh = (
+        "Explorar todos os repositórios no GitHub →"
+        if is_pt
+        else "Explore all repositories on GitHub →"
+    )
+    footer_text = (
+        "José Dercy • Construído com foco em simplicidade e conteúdo técnico."
+        if is_pt
+        else "José Dercy • Built with focus on simplicity and technical substance."
+    )
+
+    cards_html = []
+    ld_items = []
+    for idx, p in enumerate(projects, 1):
+        info = p[lang]
+        highlights_html = "".join(f"<li>{html.escape(h)}</li>" for h in info.get("highlights", []))
+        tags_html = "".join(f'<span class="tag">#{html.escape(t)}</span>' for t in p.get("tags", []))
+        cards_html.append(
+            f"""        <article class="project-detail-card" id="proj-{html.escape(p['id'], quote=True)}">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <span class="project-category-badge">{html.escape(info['category'])}</span>
+            <span class="project-year">{html.escape(p.get('year', ''))}</span>
+          </div>
+          <div class="project-card-repo-row">
+            <a href="{html.escape(p['repoUrl'], quote=True)}" target="_blank" rel="noopener noreferrer" class="project-repo-link">
+              {repo_icon_svg()}
+              <span>{html.escape(p['repo'])}</span>
+            </a>
+          </div>
+          <h2 class="project-detail-title">{html.escape(info['title'])}</h2>
+          <p class="project-detail-desc">{html.escape(info['description'])}</p>
+          <ul class="project-highlights">{highlights_html}</ul>
+          <div class="post-tags">{tags_html}</div>
+          {project_links_html(p, lang, root_prefix=root_prefix)}
+        </article>"""
+        )
+
+        ld_items.append(
+            {
+                "@type": "ListItem",
+                "position": idx,
+                "item": {
+                    "@type": "SoftwareSourceCode",
+                    "name": info["title"],
+                    "description": info["description"],
+                    "codeRepository": p["repoUrl"],
+                    "programmingLanguage": p.get("languages", []),
+                    "keywords": ", ".join(p.get("tags", [])),
+                    "license": f"https://opensource.org/licenses/{p.get('license', 'MIT')}",
+                    "author": person_jsonld_obj(),
+                },
+            }
+        )
+
+    ld_page = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": title,
+        "description": desc,
+        "url": canonical_url,
+        "inLanguage": html_lang,
+        "author": person_jsonld_obj(),
+        "mainEntity": {
+            "@type": "ItemList",
+            "itemListElement": ld_items,
+        },
+    }
+
+    pt_active = " ativo" if is_pt else ""
+    en_active = " ativo" if not is_pt else ""
+
+    return f"""<!DOCTYPE html>
+<html lang="{html_lang}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(title)}</title>
+  <meta name="description" content="{html.escape(desc)}">
+  <meta name="author" content="{AUTHOR_FULL} (José Dercy Silva)">
+  <link rel="canonical" href="{canonical_url}">
+  <link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/projetos.html">
+  <link rel="alternate" hreflang="en" href="{SITE_URL}/en/projects/">
+  <link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/projects/">
+  <link rel="alternate" type="application/rss+xml" title="{AUTHOR_NAME} RSS Feed" href="{SITE_URL}/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{AUTHOR_NAME}">
+  <meta property="og:locale" content="{'pt_BR' if is_pt else 'en_US'}">
+  <meta property="og:title" content="{html.escape(title)}">
+  <meta property="og:description" content="{html.escape(desc)}">
+  <meta property="og:url" content="{canonical_url}">
+  <meta property="og:image" content="{SITE_URL}/img/foto_josedercysilva.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{html.escape(title)}">
+  <meta name="twitter:description" content="{html.escape(desc)}">
+  <meta name="twitter:image" content="{SITE_URL}/img/foto_josedercysilva.jpg">
+  <script type="application/ld+json">
+  {json.dumps(ld_page, ensure_ascii=False, indent=2)}
+  </script>
+  <link rel="stylesheet" href="{root_prefix}css/style.css?v={CSS_VER}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-static-page="projects" data-page-lang="{lang}" data-alt-url="{alt_url_rel}">
+
+  <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
+  <header>
+    <div class="container nav-container">
+      <a href="{root_prefix}index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">{nav_brand}</span><span class="accent-char">.</span></a>
+      <nav>
+        <a href="{root_prefix}index.html" id="nav-home" data-i18n="nav.home">{nav_home}</a>
+        <a href="{projects_href}" id="nav-projects" class="active" data-i18n="nav.projects">{nav_projects}</a>
+        <a href="{root_prefix}arquivo.html" id="nav-archive" data-i18n="nav.archive">{nav_archive}</a>
+        <a href="{about_href}" id="nav-about" data-i18n="nav.about">{nav_about}</a>
+
+        <!-- Seletor de Idioma -->
+        <div class="seletor-idioma">
+          <button id="btn-lang-pt" class="btn-idioma{pt_active}" type="button" aria-label="Português">PT</button>
+          <button id="btn-lang-en" class="btn-idioma{en_active}" type="button" aria-label="English">EN</button>
+        </div>
+
+        <!-- Interruptor de Tema (Sol - Pílula Verde - Lua) -->
+{theme_toggle_svg()}
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== LISTA DE PROJETOS ==================== -->
+  <main class="container" id="projects-page-container">
+    <div style="margin-bottom: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+        <a href="{root_prefix}index.html" id="projects-back-link" data-i18n="projects.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
+          {back_text}
+        </a>
+
+        <a href="{alt_url_rel}" id="projects-translation-btn" class="tag" style="text-decoration: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;">
+          {trans_text}
+        </a>
+      </div>
+
+      <h1 id="projects-title" data-i18n="projects.title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.2; margin-bottom: 0.5rem;">
+        {h1_text}
+      </h1>
+      <p id="projects-desc" data-i18n="projects.desc" style="color: var(--text-muted); font-size: 1.05rem;">
+        {html.escape(subtitle)}
+      </p>
+    </div>
+
+    <hr style="border: none; border-top: 1px solid var(--border-color); margin-bottom: 2.5rem;" />
+
+    <div class="projects-list">
+{chr(10).join(cards_html)}
+    </div>
+
+    <div class="archive-action-container" style="margin-top: 2.5rem;">
+      <a href="https://github.com/josedercysilva?tab=repositories" target="_blank" rel="me noopener noreferrer" class="archive-btn">{more_gh}</a>
+    </div>
+  </main>
+
+  <!-- ==================== RODAPÉ ==================== -->
+  <footer>
+    <div class="container">
+      <p id="footer-text" data-i18n="footer.text">{footer_text}</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module" src="{root_prefix}js/main.js?v={JS_VER}"></script>
+</body>
+</html>
+"""
+
+
+def update_index_html(posts: list[dict], projects: list[dict]) -> None:
     posts_sorted = sorted(posts, key=lambda p: p["pubDate"], reverse=True)
     recent = posts_sorted[:10]
 
@@ -918,6 +1208,29 @@ def update_index_html(posts: list[dict]) -> None:
     src = re.sub(
         r'<section id="skills-section" class="skills-editorial-section">[\s\S]*?</section>',
         f'<section id="skills-section" class="skills-editorial-section">\n{skills_inner}\n    </section>',
+        src,
+        count=1,
+    )
+    pinned_projects = [p for p in projects if p.get("pinned", True)]
+    pinned_cards_html = render_pinned_projects_html(projects, lang="pt")
+    projects_section_inner = f"""      <div class="showcase-box-header">
+        <div class="showcase-box-heading">
+          <span class="showcase-icon-badge" aria-hidden="true">{github_octocat_svg()}</span>
+          <div>
+            <h3 class="showcase-box-title" data-i18n="section.projects">Projetos no GitHub</h3>
+            <div id="section-projects-subtitle" class="showcase-box-subtitle">Principais repositórios em destaque ({len(pinned_projects)})</div>
+          </div>
+        </div>
+        <a href="projetos.html" id="projects-cta-btn" class="showcase-see-all">Ver todos →</a>
+      </div>
+
+      <div id="pinned-projects-grid" class="pinned-projects-grid">
+{pinned_cards_html}
+      </div>"""
+
+    src = re.sub(
+        r'<section id="projetos"[^>]*>[\s\S]*?</section>',
+        f'<section id="projetos" class="showcase-box" style="margin: 1.75rem 0 2.25rem; scroll-margin-top: 2rem;">\n{projects_section_inner}\n    </section>',
         src,
         count=1,
     )
@@ -1025,7 +1338,7 @@ def update_post_html(posts: list[dict]) -> None:
     post_path.write_text(src, encoding="utf-8")
 
 
-def write_sitemap(posts: list[dict]) -> None:
+def write_sitemap(posts: list[dict], projects: list[dict] | None = None) -> None:
     latest_date = max(p["pubDate"] for p in posts) if posts else "2026-12-13"
     urls = [
         f"""  <url>
@@ -1048,6 +1361,22 @@ def write_sitemap(posts: list[dict]) -> None:
     <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/about/"/>
     <lastmod>{latest_date}</lastmod>
     <priority>0.8</priority>
+  </url>""",
+        f"""  <url>
+    <loc>{SITE_URL}/projetos.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/projetos.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}/en/projects/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/projects/"/>
+    <lastmod>{latest_date}</lastmod>
+    <priority>0.9</priority>
+  </url>""",
+        f"""  <url>
+    <loc>{SITE_URL}/en/projects/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/projetos.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}/en/projects/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/projects/"/>
+    <lastmod>{latest_date}</lastmod>
+    <priority>0.9</priority>
   </url>""",
         f"""  <url>
     <loc>{SITE_URL}/arquivo.html</loc>
@@ -1122,7 +1451,7 @@ def write_feed_xml(posts: list[dict]) -> None:
     (ROOT / "feed.xml").write_text(rss, encoding="utf-8")
 
 
-def write_llms_txt(posts: list[dict]) -> None:
+def write_llms_txt(posts: list[dict], projects: list[dict] | None = None) -> None:
     lines = [
         f"# {AUTHOR_NAME} ({AUTHOR_FULL} / José Dercy Silva)",
         "",
@@ -1140,8 +1469,20 @@ def write_llms_txt(posts: list[dict]) -> None:
         f"- [Sobre Mim (PT-BR)]({SITE_URL}/sobre.html): Full engineering background and projects ([Markdown]({SITE_URL}/posts/sobre/pt.md))",
         f"- [About Me (EN)]({SITE_URL}/en/about/): Full engineering background and projects ([Markdown]({SITE_URL}/posts/sobre/en.md))",
         "",
-        "## Technical Articles",
+        "## Featured Open-Source Projects",
+        f"- [Projetos (PT-BR)]({SITE_URL}/projetos.html) / [Projects (EN)]({SITE_URL}/en/projects/): Technical portfolio of open-source repositories",
     ]
+    for proj in (projects or []):
+        langs = ", ".join(proj.get("languages", []))
+        info_en = proj["en"]
+        art_note = f" | [Article]({SITE_URL}/en/{proj['articleSlug']}/)" if proj.get("articleSlug") else ""
+        lines.append(
+            f"- [{proj['repo']}]({proj['repoUrl']}) ({langs}): {info_en['shortDesc']}{art_note}"
+        )
+    lines.extend([
+        "",
+        "## Technical Articles",
+    ])
     for p in sorted(posts, key=lambda x: x["pubDate"], reverse=True):
         slug = p["slug"]
         lines.append(
@@ -1161,8 +1502,11 @@ def write_llms_txt(posts: list[dict]) -> None:
 
 def main() -> None:
     posts = json.loads((ROOT / "posts" / "posts.json").read_text(encoding="utf-8"))
+    projects_file = ROOT / "posts" / "projects.json"
+    projects = json.loads(projects_file.read_text(encoding="utf-8")) if projects_file.exists() else []
 
     write_posts_data_js(posts)
+    write_projects_data_js(projects)
 
     total_video_pages = 0
     for p in posts:
@@ -1193,13 +1537,18 @@ def main() -> None:
     en_about_dir.mkdir(parents=True, exist_ok=True)
     (en_about_dir / "index.html").write_text(build_about_page("en"), encoding="utf-8")
 
-    update_index_html(posts)
+    (ROOT / "projetos.html").write_text(build_projects_page(projects, "pt"), encoding="utf-8")
+    en_projects_dir = ROOT / "en" / "projects"
+    en_projects_dir.mkdir(parents=True, exist_ok=True)
+    (en_projects_dir / "index.html").write_text(build_projects_page(projects, "en"), encoding="utf-8")
+
+    update_index_html(posts, projects)
     update_arquivo_html(posts)
     update_post_html(posts)
-    write_sitemap(posts)
+    write_sitemap(posts, projects)
     write_feed_xml(posts)
-    write_llms_txt(posts)
-    print(f"Built {len(posts)} posts (PT + EN), {total_video_pages} video share pages, about pages, index, archive, sitemap.xml, feed.xml, and llms.txt.")
+    write_llms_txt(posts, projects)
+    print(f"Built {len(posts)} posts (PT + EN), {len(projects)} projects (PT + EN), {total_video_pages} video share pages, about pages, index, archive, sitemap.xml, feed.xml, and llms.txt.")
 
 
 if __name__ == "__main__":

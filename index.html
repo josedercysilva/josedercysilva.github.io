@@ -64,7 +64,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/style.css?v=13">
   <!-- Fonte Inter e Fira Code para estética de engenharia moderna -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,8 +78,9 @@
       <a href="index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Publicações</span><span class="accent-char">.</span></a>
       <nav>
         <a href="index.html" id="nav-home" data-i18n="nav.home">Início</a>
-        <a href="sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
+        <a href="projetos.html" id="nav-projects" data-i18n="nav.projects">Projetos</a>
         <a href="arquivo.html" id="nav-archive" data-i18n="nav.archive">Artigos</a>
+        <a href="sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
 
         <!-- Seletor de Idioma -->
         <div class="seletor-idioma">
@@ -173,6 +174,43 @@
       </div>
     </section>
 
+    <!-- Seção de Projetos no GitHub (estilo gitprofile, antes de Skills) -->
+    <section id="projetos" class="showcase-box" style="margin: 1.75rem 0 2.25rem; scroll-margin-top: 2rem;">
+      <div class="showcase-box-header">
+        <div class="showcase-box-heading">
+          <span class="showcase-icon-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></span>
+          <div>
+            <h3 class="showcase-box-title" data-i18n="section.projects">Projetos no GitHub</h3>
+            <div id="section-projects-subtitle" class="showcase-box-subtitle">Principais repositórios em destaque (2)</div>
+          </div>
+        </div>
+        <a href="projetos.html" id="projects-cta-btn" class="showcase-see-all">Ver todos →</a>
+      </div>
+
+      <div id="pinned-projects-grid" class="pinned-projects-grid">
+        <a href="https://github.com/josedercysilva/mips-cpu-verilog" target="_blank" rel="noopener noreferrer" class="gitprofile-project-card">
+          <div>
+            <div class="gp-card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span>mips-cpu-verilog</span></div>
+            <p class="gp-card-desc">Implementação de processador MIPS 32-bits (IF/ID/EX/MEM/WB) em Verilog HDL com forwarding, detecção de hazards e SoC na FPGA Intel MAX 10 (DE10-Lite).</p>
+          </div>
+          <div class="gp-card-meta">
+            <span>GitHub ↗</span>
+            <span class="gp-lang"><span class="gp-lang-dot" style="background: #b2b7f8;"></span>Verilog</span>
+          </div>
+        </a>
+        <a href="https://github.com/josedercysilva/cent-pim-runtime" target="_blank" rel="noopener noreferrer" class="gitprofile-project-card">
+          <div>
+            <div class="gp-card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span>cent-pim-runtime</span></div>
+            <p class="gp-card-desc">Runtime C++17 com C ABI nativa e ponte zero-copy para PyTorch/NumPy acelerando GEMV do Llama-2 7B em GDDR6-AiM via CXL 3.0.</p>
+          </div>
+          <div class="gp-card-meta">
+            <span>GitHub ↗</span>
+            <span class="gp-lang"><span class="gp-lang-dot" style="background: #f34b7d;"></span>C++</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
     <!-- Seção de Habilidades (Editorial / 4 Colunas) -->
     <section id="skills-section" class="skills-editorial-section">
       <div class="skills-editorial-label">CORE SKILLS</div>
@@ -205,7 +243,7 @@
     </section>
 
     <!-- Seção de Artigos e Publicações -->
-    <section id="publicacoes" style="margin-top: 3.5rem; scroll-margin-top: 2rem;">
+    <section id="publicacoes" style="margin-top: 2.75rem; scroll-margin-top: 2rem;">
       <div class="section-header">
         <h3 class="section-title" data-i18n="section.recent">Publicações</h3>
         <span id="section-recent-counter" class="section-counter">Exibindo 2 de 2 artigos</span>
@@ -243,6 +281,6 @@
 
   <!-- Scripts: marked para renderização de Markdown + módulo principal em Vanilla JS -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script type="module" src="js/main.js?v=15"></script>
+  <script type="module" src="js/main.js?v=19"></script>
 </body>
 </html>
