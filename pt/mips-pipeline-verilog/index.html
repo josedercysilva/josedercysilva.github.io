@@ -71,10 +71,21 @@
       "https://lattes.cnpq.br/9814091576022006"
     ]
   },
-  "codeRepository": "https://github.com/josedercysilva/mips-cpu-verilog"
+  "codeRepository": "https://github.com/josedercysilva/mips-cpu-verilog",
+  "video": [
+    {
+      "@type": "VideoObject",
+      "name": "Execução real do Bubble Sort na Terasic DE10-Lite: 9 5 8 2 7 1 → 1 2 5 7 8 9 em 431 ciclos (1,10×, sem áudio).",
+      "description": "Execução real do Bubble Sort na Terasic DE10-Lite: 9 5 8 2 7 1 → 1 2 5 7 8 9 em 431 ciclos (1,10×, sem áudio).",
+      "thumbnailUrl": "https://josedercysilva.github.io/posts/mips-pipeline-verilog/img/de10_lite_antes_ordenar.jpg",
+      "contentUrl": "https://josedercysilva.github.io/posts/mips-pipeline-verilog/img/de10_lite_sort.mp4",
+      "uploadDate": "2026-12-13",
+      "duration": "PT16S"
+    }
+  ]
 }
   </script>
-  <link rel="stylesheet" href="../../css/style.css?v=10">
+  <link rel="stylesheet" href="../../css/style.css?v=11">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -88,7 +99,7 @@
       <nav>
         <a href="../../index.html" id="nav-home" data-i18n="nav.home">Início</a>
         <a href="../../sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
-        <a href="../../arquivo.html" id="nav-archive" data-i18n="nav.archive">Arquivo</a>
+        <a href="../../arquivo.html" id="nav-archive" data-i18n="nav.archive">Artigos</a>
 
         <!-- Seletor de Idioma -->
         <div class="seletor-idioma">
@@ -400,12 +411,12 @@ end
 <li><a href="https://github.com/josedercysilva/mips-cpu-verilog/blob/main/fpga/de10_lite_top.v" rel="noopener noreferrer" target="_blank"><code>fpga/de10_lite_top.v</code></a> implementa <em>Power-On Reset</em>, sincronização 2-FF e <em>debounce</em> (≈20 ms) para <code>KEY[1:0]</code>/<code>SW[9:0]</code>, divisor de clock em quatro regimes (passo manual em <code>KEY[1]</code>, <code>~2,98 Hz</code>, <code>~23,84 Hz</code> e <code>25 MHz</code>), espelho dos 6 dígitos nos displays <code>HEX5..HEX0</code> (com ponto decimal <code>DP</code> acendendo por 4 ciclos a cada escrita de <code>swap</code>), contador BCD de ciclos (<code>SW[9] = 1</code>) e telemetria de <code>done</code>, <code>dmem_we</code>, <code>stall</code>, <code>flush</code>, <code>run</code> e <code>pc[6:2]</code> em <code>LEDR[9:0]</code>.</li>
 </ul>
 <p>A síntese completa com <strong>71/71 pinos oficiais</strong> fechou com <strong>13.083 LEs (26%)</strong>, <strong>9.920 registradores (20%)</strong>, <strong>Fmax = 40,72 MHz</strong> em <code>cpu_clk</code> (<code>136,80 MHz</code> em <code>MAX10_CLK1_50</code>) e <strong>TNS = 0,000 ns</strong>, ordenando <code>9 5 8 2 7 1</code> → <code>1 2 5 7 8 9</code> em <strong>431 ciclos</strong> na placa física.</p>
-<figure class="prose-figure">
-<video controls="" muted="" playsinline="" poster="../../posts/mips-pipeline-verilog/img/de10_lite_antes_ordenar.jpg" preload="metadata">
+<figure class="prose-figure prose-video-figure" data-video-id="de10-lite-sort" id="video-de10-lite-sort">
+<video controls="" data-video-id="de10-lite-sort" muted="" playsinline="" poster="../../posts/mips-pipeline-verilog/img/de10_lite_antes_ordenar.jpg" preload="metadata">
 <source src="../../posts/mips-pipeline-verilog/img/de10_lite_sort.mp4" type="video/mp4"/>
 </video>
 <figcaption>Execução real do Bubble Sort na Terasic DE10-Lite: 9 5 8 2 7 1 → 1 2 5 7 8 9 em 431 ciclos (1,10×, sem áudio).</figcaption>
-</figure>
+<div class="video-actions-bar"><button class="video-action-btn" data-video-copy="de10-lite-sort" type="button"><svg aria-hidden="true" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span>Copiar link do vídeo</span></button><button class="video-action-btn" data-video-open="de10-lite-sort" type="button"><svg aria-hidden="true" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg><span>Assistir em destaque</span></button></div></figure>
 <figure class="prose-figure"><a href="../../posts/mips-pipeline-verilog/img/de10_lite_antes_ordenar.jpg" rel="noopener noreferrer" target="_blank"><img alt="Placa Terasic DE10-Lite antes da ordenação exibindo o vetor inicial 9 5 8 2 7 1 nos displays HEX5..HEX0" loading="lazy" src="../../posts/mips-pipeline-verilog/img/de10_lite_antes_ordenar.jpg"/></a><figcaption>Placa Terasic DE10-Lite antes da ordenação exibindo o vetor inicial 9 5 8 2 7 1 nos displays HEX5..HEX0</figcaption></figure>
 <figure class="prose-figure"><a href="../../posts/mips-pipeline-verilog/img/de10_lite_depois_ordenar.jpg" rel="noopener noreferrer" target="_blank"><img alt="Placa Terasic DE10-Lite após a ordenação exibindo 1 2 5 7 8 9 com LEDR9 (done) aceso" loading="lazy" src="../../posts/mips-pipeline-verilog/img/de10_lite_depois_ordenar.jpg"/></a><figcaption>Placa Terasic DE10-Lite após a ordenação exibindo 1 2 5 7 8 9 com LEDR9 (done) aceso</figcaption></figure>
 <p>Para quem não possui a placa física, você pode <a href="../../posts/mips-pipeline-verilog/simulador/simulador_de10_lite.html" rel="noopener noreferrer" target="_blank">abrir o simulador interativo da DE10-Lite direto no navegador</a> — ele reproduz ciclo a ciclo os displays <code>HEX5..HEX0</code>, os LEDs <code>LEDR[9:0]</code> (<code>stall</code>, <code>flush</code>, <code>done</code>, <code>pc</code>) e o contador BCD a partir do trace real do RTL. Se quiser gerar novos traces ou testar vetores customizados (<code>VEC="9 8 6 4 2 0"</code>, <code>preset-lfsr</code>), o diretório <a href="https://github.com/josedercysilva/mips-cpu-verilog/tree/main/simulacao" rel="noopener noreferrer" target="_blank"><code>simulacao/</code></a> executa <strong>100% o mesmo RTL e firmware da DE10-Lite</strong> (<code>de10_lite_top.v</code> + <code>sort_fpga_soc.bin</code>) usando apenas <code>iverilog</code> e a biblioteca padrão do Python 3 (sem <code>.venv</code>).</p>
@@ -446,6 +457,6 @@ make fpga-build &amp;&amp; make fpga-pgm  # Síntese Quartus (71 pinos) e grava�
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/verilog.min.js"></script>
-  <script type="module" src="../../js/main.js?v=13"></script>
+  <script type="module" src="../../js/main.js?v=15"></script>
 </body>
 </html>

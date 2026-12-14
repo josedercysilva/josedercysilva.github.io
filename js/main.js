@@ -1,5 +1,5 @@
 import { POSTS } from './posts-data.js?v=9';
-import { UI } from './i18n.js?v=6';
+import { UI } from './i18n.js?v=8';
 
 /* =========================================================
    ESTADO GLOBAL DA APLICAÇÃO
@@ -512,6 +512,236 @@ async function renderizarSobre() {
   );
 }
 
+/* =========================================================
+   VÍDEOS: COMPARTILHAMENTO & LIGHTBOX SOBRE O ARTIGO
+   ========================================================= */
+function obterUrlCompartilhamentoVideo(videoId) {
+  let base = window.location.href.split('#')[0].split('?')[0];
+  base = base.replace(/index\.html$/i, '');
+  if (!base.endsWith('/')) base += '/';
+  return new URL(`video/${encodeURIComponent(videoId)}/`, base).href;
+}
+
+async function copiarTextoClipboard(texto) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(texto);
+      return true;
+    } catch {}
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = texto;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {}
+  textarea.remove();
+  return ok;
+}
+
+function feedbackBotaoCopiado(btn, textoCopiado) {
+  const span = btn.querySelector('span');
+  if (!span) return;
+  if (!btn.dataset.originalLabel) {
+    btn.dataset.originalLabel = span.textContent;
+  }
+  if (btn._copyTimer) {
+    clearTimeout(btn._copyTimer);
+  }
+  span.textContent = textoCopiado;
+  btn.classList.add('copiado');
+  btn._copyTimer = setTimeout(() => {
+    span.textContent = btn.dataset.originalLabel;
+    btn.classList.remove('copiado');
+  }, 2200);
+}
+
+function abrirModalVideo(figure, { fromDeepLink = false } = {}) {
+  if (!figure || document.querySelector('.video-modal-backdrop')) return;
+
+  const t = UI[currentLang] || UI.pt;
+  const inlineVideo = figure.querySelector('video');
+  if (!inlineVideo) return;
+
+  const videoId = figure.dataset.videoId || inlineVideo.dataset.videoId || 'video';
+  const captionEl = figure.querySelector('figcaption');
+  const captionText = captionEl ? captionEl.textContent.trim() : '';
+
+  const startTime = Number.isFinite(inlineVideo.currentTime) ? inlineVideo.currentTime : 0;
+  inlineVideo.pause();
+
+  if (fromDeepLink) {
+    figure.scrollIntoView({ behavior: 'auto', block: 'center' });
+  }
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'video-modal-backdrop';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-label', captionText || t['video.openFocus']);
+
+  const dialog = document.createElement('div');
+  dialog.className = 'video-modal-dialog';
+
+  const header = document.createElement('div');
+  header.className = 'video-modal-header';
+
+  const actions = document.createElement('div');
+  actions.className = 'video-modal-actions';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.className = 'video-action-btn';
+  copyBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span>${t['video.copyLink']}</span>`;
+  copyBtn.addEventListener('click', async () => {
+    const ok = await copiarTextoClipboard(obterUrlCompartilhamentoVideo(videoId));
+    if (ok) feedbackBotaoCopiado(copyBtn, t['video.copied']);
+  });
+
+  const readBtn = document.createElement('button');
+  readBtn.type = 'button';
+  readBtn.className = 'video-action-btn';
+  readBtn.textContent = t['video.readArticle'];
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'video-action-btn video-modal-close';
+  closeBtn.setAttribute('aria-label', t['video.closeAria']);
+  closeBtn.textContent = '×';
+
+  actions.append(copyBtn, readBtn, closeBtn);
+  header.appendChild(actions);
+
+  const modalVideo = document.createElement('video');
+  modalVideo.className = 'video-modal-player';
+  modalVideo.controls = true;
+  modalVideo.playsInline = true;
+  if (inlineVideo.hasAttribute('muted') || inlineVideo.muted) {
+    modalVideo.muted = true;
+  }
+  if (inlineVideo.poster) {
+    modalVideo.poster = inlineVideo.poster;
+  }
+  const sources = inlineVideo.querySelectorAll('source');
+  if (sources.length > 0) {
+    sources.forEach((srcEl) => {
+      const cloned = document.createElement('source');
+      cloned.src = srcEl.src;
+      if (srcEl.type) cloned.type = srcEl.type;
+      modalVideo.appendChild(cloned);
+    });
+  } else if (inlineVideo.src) {
+    modalVideo.src = inlineVideo.src;
+  }
+
+  if (startTime > 0) {
+    modalVideo.addEventListener('loadedmetadata', () => {
+      try {
+        modalVideo.currentTime = startTime;
+      } catch {}
+    }, { once: true });
+  }
+
+  dialog.append(header, modalVideo);
+
+  if (captionText) {
+    const cap = document.createElement('p');
+    cap.className = 'video-modal-caption';
+    cap.textContent = captionText;
+    dialog.appendChild(cap);
+  }
+
+  const hint = document.createElement('p');
+  hint.className = 'video-modal-hint';
+  hint.textContent = t['video.modalHint'];
+  dialog.appendChild(hint);
+
+  backdrop.appendChild(dialog);
+  document.body.appendChild(backdrop);
+  document.body.classList.add('video-modal-aberto');
+
+  requestAnimationFrame(() => {
+    backdrop.classList.add('visivel');
+  });
+
+  modalVideo.play().catch(() => {});
+
+  const fecharModal = () => {
+    document.removeEventListener('keydown', onKeyDown);
+    const resumeTime = Number.isFinite(modalVideo.currentTime) ? modalVideo.currentTime : 0;
+    modalVideo.pause();
+    backdrop.remove();
+    document.body.classList.remove('video-modal-aberto');
+
+    if (resumeTime > 0 && inlineVideo.readyState >= 1) {
+      try {
+        inlineVideo.currentTime = resumeTime;
+      } catch {}
+    }
+
+    const rect = figure.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+      figure.scrollIntoView({ behavior: 'auto', block: 'center' });
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('video')) {
+      window.history.replaceState(null, '', `${window.location.pathname}#video-${encodeURIComponent(videoId)}`);
+    }
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      fecharModal();
+    }
+  };
+
+  document.addEventListener('keydown', onKeyDown);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) fecharModal();
+  });
+  closeBtn.addEventListener('click', fecharModal);
+  readBtn.addEventListener('click', fecharModal);
+}
+
+function inicializarVideosNoArtigo(container) {
+  if (!container) return;
+
+  container.addEventListener('click', async (e) => {
+    const copyBtn = e.target.closest('[data-video-copy]');
+    if (copyBtn) {
+      const videoId = copyBtn.getAttribute('data-video-copy');
+      if (!videoId) return;
+      const t = UI[currentLang] || UI.pt;
+      const ok = await copiarTextoClipboard(obterUrlCompartilhamentoVideo(videoId));
+      if (ok) feedbackBotaoCopiado(copyBtn, t['video.copied']);
+      return;
+    }
+
+    const openBtn = e.target.closest('[data-video-open]');
+    if (openBtn) {
+      const figure = openBtn.closest('figure[data-video-id]');
+      if (figure) abrirModalVideo(figure, { fromDeepLink: false });
+    }
+  });
+
+  const targetVideoId = new URLSearchParams(window.location.search).get('video');
+  if (targetVideoId) {
+    const figures = container.querySelectorAll('figure[data-video-id]');
+    const targetFigure = Array.from(figures).find(
+      (fig) => fig.getAttribute('data-video-id') === targetVideoId
+    );
+    if (targetFigure) {
+      abrirModalVideo(targetFigure, { fromDeepLink: true });
+    }
+  }
+}
+
 function renderizarPagina() {
   const t = UI[currentLang];
   aplicarTraducoesUI(t);
@@ -605,6 +835,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
     aplicarSyntaxHighlight(document.getElementById('post-body') || document.getElementById('about-body'));
+    if (staticPage === 'post') {
+      inicializarVideosNoArtigo(document.getElementById('post-body'));
+    }
     return;
   }
 

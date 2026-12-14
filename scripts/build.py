@@ -6,6 +6,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import subprocess
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
@@ -15,8 +16,8 @@ from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://josedercysilva.github.io"
-CSS_VER = "10"
-JS_VER = "13"
+CSS_VER = "11"
+JS_VER = "15"
 
 AUTHOR_NAME = "José Dercy"
 AUTHOR_FULL = "José Dercy Vieira da Silva Filho"
@@ -91,6 +92,78 @@ def strip_frontmatter(text: str) -> str:
     return re.sub(r"^---[\s\S]*?---\s*", "", text, count=1)
 
 
+def slugify_video_id(raw: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", raw.strip().lower()).strip("-")
+    return slug or "video"
+
+
+def probe_video_metadata(video_path: Path) -> dict:
+    meta: dict[str, int | str | None] = {"width": None, "height": None, "duration_iso": None}
+    if not video_path.exists():
+        return meta
+    try:
+        res = subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=width,height,duration",
+                "-of",
+                "json",
+                str(video_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if res.returncode != 0:
+            return meta
+        data = json.loads(res.stdout or "{}")
+        streams = data.get("streams") or []
+        if not streams:
+            return meta
+        stream = streams[0]
+        if stream.get("width"):
+            meta["width"] = int(stream["width"])
+        if stream.get("height"):
+            meta["height"] = int(stream["height"])
+        if stream.get("duration"):
+            total_sec = max(1, round(float(stream["duration"])))
+            mins, secs = divmod(total_sec, 60)
+            meta["duration_iso"] = f"PT{mins}M{secs}S" if mins else f"PT{secs}S"
+    except Exception:
+        return meta
+    return meta
+
+
+def video_actions_html(video_id: str, lang: str) -> str:
+    copy_label = "Copiar link do vídeo" if lang == "pt" else "Copy video link"
+    focus_label = "Assistir em destaque" if lang == "pt" else "Watch in focus"
+    esc_id = html.escape(video_id, quote=True)
+    return (
+        f'<div class="video-actions-bar">'
+        f'<button type="button" class="video-action-btn" data-video-copy="{esc_id}">'
+        f'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        f'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>'
+        f'<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>'
+        f'</svg><span>{copy_label}</span>'
+        f'</button>'
+        f'<button type="button" class="video-action-btn" data-video-open="{esc_id}">'
+        f'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        f'<polyline points="15 3 21 3 21 9"></polyline>'
+        f'<polyline points="9 21 3 21 3 15"></polyline>'
+        f'<line x1="21" y1="3" x2="14" y2="10"></line>'
+        f'<line x1="3" y1="21" x2="10" y2="14"></line>'
+        f'</svg><span>{focus_label}</span>'
+        f'</button>'
+        f'</div>'
+    )
+
+
 def resolve_rel(raw: str, source_dir: str, root_prefix: str) -> str:
     raw = raw.strip()
     if not raw or SPECIAL_URL_RE.match(raw):
@@ -101,10 +174,18 @@ def resolve_rel(raw: str, source_dir: str, root_prefix: str) -> str:
     return f"{root_prefix}{cleaned}"
 
 
-def render_markdown(md_path: Path, source_dir: str, root_prefix: str) -> str:
+def render_markdown(
+    md_path: Path,
+    source_dir: str,
+    root_prefix: str,
+    lang: str = "pt",
+    videos_out: list[dict] | None = None,
+    default_poster_rel: str = "img/foto_josedercysilva.jpg",
+) -> str:
     raw_md = strip_frontmatter(md_path.read_text(encoding="utf-8"))
     rendered = MD.render(raw_md)
     soup = BeautifulSoup(rendered, "html.parser")
+    used_video_ids: set[str] = set()
 
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
@@ -121,10 +202,63 @@ def render_markdown(md_path: Path, source_dir: str, root_prefix: str) -> str:
         a["rel"] = "noopener noreferrer"
 
     for video in soup.find_all("video"):
+        first_source = video.find("source", src=True)
+        raw_src = (video.get("src") or (first_source["src"] if first_source else "")).strip()
+        raw_poster = (video.get("poster") or "").strip()
+
+        src_repo_rel = resolve_rel(raw_src, source_dir, "") if raw_src else ""
+        poster_repo_rel = resolve_rel(raw_poster, source_dir, "") if raw_poster else default_poster_rel
+        mime_type = (first_source.get("type") if first_source else None) or "video/mp4"
+
+        base_id = slugify_video_id(video.get("data-video-id") or Path(src_repo_rel).stem)
+        video_id = base_id
+        suffix = 2
+        while video_id in used_video_ids:
+            video_id = f"{base_id}-{suffix}"
+            suffix += 1
+        used_video_ids.add(video_id)
+
         if video.has_attr("src"):
             video["src"] = resolve_rel(video["src"], source_dir, root_prefix)
         if video.has_attr("poster"):
             video["poster"] = resolve_rel(video["poster"], source_dir, root_prefix)
+
+        if videos_out is not None and src_repo_rel:
+            figure = video.find_parent("figure")
+            if figure is None:
+                figure = soup.new_tag("figure", attrs={"class": "prose-figure prose-video-figure"})
+                video.replace_with(figure)
+                figure.append(video)
+            else:
+                classes = list(figure.get("class") or [])
+                for cls in ("prose-figure", "prose-video-figure"):
+                    if cls not in classes:
+                        classes.append(cls)
+                figure["class"] = classes
+
+            figure["id"] = f"video-{video_id}"
+            figure["data-video-id"] = video_id
+            video["data-video-id"] = video_id
+
+            cap_el = figure.find("figcaption")
+            caption_text = cap_el.get_text(" ", strip=True) if cap_el else ""
+
+            actions_soup = BeautifulSoup(video_actions_html(video_id, lang), "html.parser")
+            figure.append(actions_soup)
+
+            probe = probe_video_metadata(ROOT / src_repo_rel)
+            videos_out.append(
+                {
+                    "id": video_id,
+                    "src_rel": src_repo_rel,
+                    "poster_rel": poster_repo_rel,
+                    "mime_type": mime_type,
+                    "caption": caption_text,
+                    "width": probe["width"],
+                    "height": probe["height"],
+                    "duration_iso": probe["duration_iso"],
+                }
+            )
 
     for source in soup.find_all("source", src=True):
         source["src"] = resolve_rel(source["src"], source_dir, root_prefix)
@@ -218,7 +352,7 @@ def write_posts_data_js(posts: list[dict]) -> None:
     (ROOT / "js" / "posts-data.js").write_text(content, encoding="utf-8")
 
 
-def build_article_page(post: dict, lang: str) -> str:
+def build_article_page(post: dict, lang: str) -> tuple[str, list[dict]]:
     slug = post["slug"]
     info = post[lang]
     other_lang = "en" if lang == "pt" else "pt"
@@ -233,7 +367,7 @@ def build_article_page(post: dict, lang: str) -> str:
     nav_brand = "Publicações" if lang == "pt" else "Publications"
     nav_home = "Início" if lang == "pt" else "Home"
     nav_about = "Sobre" if lang == "pt" else "About"
-    nav_archive = "Arquivo" if lang == "pt" else "Archive"
+    nav_archive = "Artigos" if lang == "pt" else "Articles"
     about_href = "../../sobre.html" if lang == "pt" else "../../en/about/"
     back_text = "← Voltar para todos os artigos" if lang == "pt" else "← Back to all articles"
     trans_text = "🌐 Read this article in English →" if lang == "pt" else "🌐 Leia este artigo em Português →"
@@ -248,7 +382,15 @@ def build_article_page(post: dict, lang: str) -> str:
 
     md_path = ROOT / info["file"]
     source_dir = str(Path(info["file"]).parent)
-    body_html = render_markdown(md_path, source_dir=source_dir, root_prefix="../../")
+    videos: list[dict] = []
+    body_html = render_markdown(
+        md_path,
+        source_dir=source_dir,
+        root_prefix="../../",
+        lang=lang,
+        videos_out=videos,
+        default_poster_rel=post.get("ogImage", "img/foto_josedercysilva.jpg"),
+    )
 
     ld_article = {
         "@context": "https://schema.org",
@@ -266,6 +408,21 @@ def build_article_page(post: dict, lang: str) -> str:
     }
     if post.get("repoUrl"):
         ld_article["codeRepository"] = post["repoUrl"]
+    if videos:
+        ld_videos = []
+        for v in videos:
+            v_obj = {
+                "@type": "VideoObject",
+                "name": v["caption"] or info["title"],
+                "description": v["caption"] or info["description"],
+                "thumbnailUrl": f"{SITE_URL}/{v['poster_rel']}",
+                "contentUrl": f"{SITE_URL}/{v['src_rel']}",
+                "uploadDate": post["pubDate"],
+            }
+            if v.get("duration_iso"):
+                v_obj["duration"] = v["duration_iso"]
+            ld_videos.append(v_obj)
+        ld_article["video"] = ld_videos
 
     hreflang_links = [
         f'  <link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/pt/{slug}/">',
@@ -285,7 +442,7 @@ def build_article_page(post: dict, lang: str) -> str:
         else ""
     )
 
-    return f"""<!DOCTYPE html>
+    html_doc = f"""<!DOCTYPE html>
 <html lang="{html_lang}">
 <head>
   <meta charset="UTF-8">
@@ -395,6 +552,121 @@ def build_article_page(post: dict, lang: str) -> str:
 </body>
 </html>
 """
+    return html_doc, videos
+
+
+def build_video_share_page(post: dict, lang: str, video: dict, has_alt_lang: bool) -> str:
+    slug = post["slug"]
+    info = post[lang]
+    video_id = video["id"]
+    other_lang = "en" if lang == "pt" else "pt"
+    html_lang = "pt-BR" if lang == "pt" else "en"
+
+    canonical_url = f"{SITE_URL}/{lang}/{slug}/video/{video_id}/"
+    article_url_abs = f"{SITE_URL}/{lang}/{slug}/"
+    article_rel = f"../../?video={video_id}"
+    article_anchor_rel = f"../../#video-{video_id}"
+    root_prefix = "../../../../"
+
+    video_title = video["caption"] or info["title"]
+    video_desc = (
+        f"Assista ao vídeo e leia o artigo completo: {info['title']}"
+        if lang == "pt"
+        else f"Watch the video and read the full article: {info['title']}"
+    )
+    poster_abs = f"{SITE_URL}/{video['poster_rel']}"
+    video_abs = f"{SITE_URL}/{video['src_rel']}"
+    poster_rel = f"{root_prefix}{video['poster_rel']}"
+    video_rel = f"{root_prefix}{video['src_rel']}"
+
+    read_btn = "Ler artigo completo →" if lang == "pt" else "Read full article →"
+    redirect_msg = (
+        "Abrindo o vídeo no artigo..."
+        if lang == "pt"
+        else "Opening video in the article..."
+    )
+
+    hreflang_lines = []
+    if has_alt_lang:
+        hreflang_lines = [
+            f'  <link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/pt/{slug}/video/{video_id}/">',
+            f'  <link rel="alternate" hreflang="en" href="{SITE_URL}/en/{slug}/video/{video_id}/">',
+            f'  <link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/{slug}/video/{video_id}/">',
+        ]
+
+    dim_meta = []
+    if video.get("width"):
+        dim_meta.append(f'  <meta property="og:video:width" content="{video["width"]}">')
+    if video.get("height"):
+        dim_meta.append(f'  <meta property="og:video:height" content="{video["height"]}">')
+
+    ld_video: dict = {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": video_title,
+        "description": video_desc,
+        "thumbnailUrl": poster_abs,
+        "contentUrl": video_abs,
+        "embedUrl": canonical_url,
+        "uploadDate": post["pubDate"],
+        "inLanguage": html_lang,
+        "author": person_jsonld_obj(),
+        "isPartOf": {
+            "@type": "TechArticle",
+            "headline": info["title"],
+            "url": article_url_abs,
+        },
+    }
+    if video.get("duration_iso"):
+        ld_video["duration"] = video["duration_iso"]
+
+    return f"""<!DOCTYPE html>
+<html lang="{html_lang}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(video_title)} | {AUTHOR_NAME}</title>
+  <meta name="description" content="{html.escape(video_desc)}">
+  <meta name="author" content="{AUTHOR_FULL} (José Dercy Silva)">
+  <link rel="canonical" href="{canonical_url}">
+{chr(10).join(hreflang_lines)}
+  <meta property="og:type" content="video.other">
+  <meta property="og:site_name" content="{AUTHOR_NAME}">
+  <meta property="og:locale" content="{'pt_BR' if lang == 'pt' else 'en_US'}">
+  <meta property="og:title" content="{html.escape(video_title)}">
+  <meta property="og:description" content="{html.escape(video_desc)}">
+  <meta property="og:url" content="{canonical_url}">
+  <meta property="og:image" content="{poster_abs}">
+  <meta property="og:video" content="{video_abs}">
+  <meta property="og:video:secure_url" content="{video_abs}">
+  <meta property="og:video:type" content="{html.escape(video['mime_type'])}">
+{chr(10).join(dim_meta)}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{html.escape(video_title)}">
+  <meta name="twitter:description" content="{html.escape(video_desc)}">
+  <meta name="twitter:image" content="{poster_abs}">
+  <script type="application/ld+json">
+  {json.dumps(ld_video, ensure_ascii=False, indent=2)}
+  </script>
+  <script>window.location.replace({json.dumps(article_rel)});</script>
+  <link rel="stylesheet" href="{root_prefix}css/style.css?v={CSS_VER}">
+</head>
+<body>
+  <main class="container" style="padding: 3rem 1.5rem;">
+    <p style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">{redirect_msg}</p>
+    <figure class="prose-figure prose-video-figure">
+      <video controls muted playsinline preload="metadata" poster="{poster_rel}" style="width: 100%; border-radius: 8px; border: 1px solid var(--border-color); background: #000;">
+        <source src="{video_rel}" type="{html.escape(video['mime_type'])}">
+      </video>
+      <figcaption>{html.escape(video_title)}</figcaption>
+      <div class="video-actions-bar">
+        <a href="{article_anchor_rel}" class="video-action-btn">{read_btn}</a>
+      </div>
+    </figure>
+  </main>
+</body>
+</html>
+"""
 
 
 def build_about_page(lang: str) -> str:
@@ -418,7 +690,7 @@ def build_about_page(lang: str) -> str:
     nav_brand = "Publicações" if is_pt else "Publications"
     nav_home = "Início" if is_pt else "Home"
     nav_about = "Sobre" if is_pt else "About"
-    nav_archive = "Arquivo" if is_pt else "Archive"
+    nav_archive = "Artigos" if is_pt else "Articles"
     about_href = "sobre.html" if is_pt else "./"
     back_text = "← Voltar para a página inicial" if is_pt else "← Back to home page"
     trans_text = "🌐 Read this page in English →" if is_pt else "🌐 Leia esta página em Português →"
@@ -452,7 +724,7 @@ def build_about_page(lang: str) -> str:
     pt_active = " ativo" if is_pt else ""
     en_active = " ativo" if not is_pt else ""
 
-    return f"""<!DOCTYPE html>
+    html_doc = f"""<!DOCTYPE html>
 <html lang="{html_lang}">
 <head>
   <meta charset="UTF-8">
@@ -567,6 +839,7 @@ def build_about_page(lang: str) -> str:
 </body>
 </html>
 """
+    return html_doc
 
 
 def update_index_html(posts: list[dict]) -> None:
@@ -662,11 +935,12 @@ def update_index_html(posts: list[dict]) -> None:
     )
     src = re.sub(
         r'(<a href="arquivo\.html" id="archive-cta-btn" class="archive-btn">)[\s\S]*?(</a>)',
-        rf'\1Ver Arquivo Completo de Artigos ({len(posts_sorted)}) →\2',
+        rf'\1Ver Todos os Artigos ({len(posts_sorted)}) →\2',
         src,
         count=1,
     )
     src = re.sub(r'js/main\.js\?v=\d+', f'js/main.js?v={JS_VER}', src)
+    src = re.sub(r'css/style\.css\?v=\d+', f'css/style.css?v={CSS_VER}', src)
     idx_path.write_text(src, encoding="utf-8")
 
 
@@ -719,6 +993,7 @@ def update_arquivo_html(posts: list[dict]) -> None:
         count=1,
     )
     src = re.sub(r'js/main\.js\?v=\d+', f'js/main.js?v={JS_VER}', src)
+    src = re.sub(r'css/style\.css\?v=\d+', f'css/style.css?v={CSS_VER}', src)
     arq_path.write_text(src, encoding="utf-8")
 
 
@@ -746,6 +1021,7 @@ def update_post_html(posts: list[dict]) -> None:
         count=1,
     )
     src = re.sub(r'js/main\.js\?v=\d+', f'js/main.js?v={JS_VER}', src)
+    src = re.sub(r'css/style\.css\?v=\d+', f'css/style.css?v={CSS_VER}', src)
     post_path.write_text(src, encoding="utf-8")
 
 
@@ -888,11 +1164,29 @@ def main() -> None:
 
     write_posts_data_js(posts)
 
+    total_video_pages = 0
     for p in posts:
+        videos_by_lang: dict[str, list[dict]] = {}
         for lang in ("pt", "en"):
+            if lang not in p:
+                continue
             out_dir = ROOT / lang / p["slug"]
             out_dir.mkdir(parents=True, exist_ok=True)
-            (out_dir / "index.html").write_text(build_article_page(p, lang), encoding="utf-8")
+            article_html, videos = build_article_page(p, lang)
+            (out_dir / "index.html").write_text(article_html, encoding="utf-8")
+            videos_by_lang[lang] = videos
+
+        for lang, videos in videos_by_lang.items():
+            other_lang = "en" if lang == "pt" else "pt"
+            other_ids = {v["id"] for v in videos_by_lang.get(other_lang, [])}
+            for v in videos:
+                v_dir = ROOT / lang / p["slug"] / "video" / v["id"]
+                v_dir.mkdir(parents=True, exist_ok=True)
+                (v_dir / "index.html").write_text(
+                    build_video_share_page(p, lang, v, has_alt_lang=(v["id"] in other_ids)),
+                    encoding="utf-8",
+                )
+                total_video_pages += 1
 
     (ROOT / "sobre.html").write_text(build_about_page("pt"), encoding="utf-8")
     en_about_dir = ROOT / "en" / "about"
@@ -905,7 +1199,7 @@ def main() -> None:
     write_sitemap(posts)
     write_feed_xml(posts)
     write_llms_txt(posts)
-    print(f"Built {len(posts)} posts (PT + EN), about pages, index, archive, sitemap.xml, feed.xml, and llms.txt.")
+    print(f"Built {len(posts)} posts (PT + EN), {total_video_pages} video share pages, about pages, index, archive, sitemap.xml, feed.xml, and llms.txt.")
 
 
 if __name__ == "__main__":
