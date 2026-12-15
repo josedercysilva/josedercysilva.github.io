@@ -88,6 +88,12 @@ def format_rfc822(date_str: str) -> str:
     return format_datetime(dt)
 
 
+def format_iso_datetime(date_str: str, tz_offset: str = "-04:00") -> str:
+    if "T" in date_str:
+        return date_str
+    return f"{date_str}T00:00:00{tz_offset}"
+
+
 def strip_frontmatter(text: str) -> str:
     return re.sub(r"^---[\s\S]*?---\s*", "", text, count=1)
 
@@ -497,7 +503,7 @@ def build_article_page(post: dict, lang: str) -> tuple[str, list[dict]]:
                 "description": v["caption"] or info["description"],
                 "thumbnailUrl": f"{SITE_URL}/{v['poster_rel']}",
                 "contentUrl": f"{SITE_URL}/{v['src_rel']}",
-                "uploadDate": post["pubDate"],
+                "uploadDate": format_iso_datetime(post["pubDate"]),
             }
             if v.get("duration_iso"):
                 v_obj["duration"] = v["duration_iso"]
@@ -689,7 +695,7 @@ def build_video_share_page(post: dict, lang: str, video: dict, has_alt_lang: boo
         "thumbnailUrl": poster_abs,
         "contentUrl": video_abs,
         "embedUrl": canonical_url,
-        "uploadDate": post["pubDate"],
+        "uploadDate": format_iso_datetime(post["pubDate"]),
         "inLanguage": html_lang,
         "author": person_jsonld_obj(),
         "isPartOf": {
