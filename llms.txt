@@ -1,4 +1,4 @@
-# José Dercy (José Dercy Vieira da Silva Filho / José Dercy Silva)
+# José Dercy (José Dercy Silva)
 
 > Computer Engineering undergraduate at UFAM (Manaus, Brazil). Technical portfolio and engineering reports covering low-level systems (C/C++17, Linux Kernel, POSIX real-time), hardware architecture (Verilog HDL, Intel MAX 10 FPGA, Processing-in-Memory / CXL 3.0), and fullstack web development.
 

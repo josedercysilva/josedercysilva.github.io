@@ -20,8 +20,8 @@ CSS_VER = "16"
 JS_VER = "21"
 
 AUTHOR_NAME = "José Dercy"
-AUTHOR_FULL = "José Dercy Vieira da Silva Filho"
-AUTHOR_ALT = ["José Dercy Silva", "José Dercy Vieira da Silva Filho", "josedercysilva"]
+AUTHOR_FULL = "José Dercy Silva"
+AUTHOR_ALT = ["José Dercy Silva", "josedercysilva"]
 SAME_AS = [
     "https://github.com/josedercysilva",
     "https://www.linkedin.com/in/josedercysilva",
@@ -552,7 +552,7 @@ def build_article_page(post: dict, lang: str) -> tuple[str, list[dict]]:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html.escape(info['title'])} | {AUTHOR_NAME}</title>
   <meta name="description" content="{html.escape(info['description'])}">
-  <meta name="author" content="{AUTHOR_FULL} (José Dercy Silva)">
+  <meta name="author" content="{AUTHOR_FULL} ({AUTHOR_NAME})">
   <meta name="keywords" content="{html.escape(', '.join(post.get('tags', [])))}">
   <link rel="canonical" href="{canonical_url}">
 {chr(10).join(hreflang_links)}
@@ -731,7 +731,7 @@ def build_video_share_page(post: dict, lang: str, video: dict, has_alt_lang: boo
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html.escape(video_title)} | {AUTHOR_NAME}</title>
   <meta name="description" content="{html.escape(video_desc)}">
-  <meta name="author" content="{AUTHOR_FULL} (José Dercy Silva)">
+  <meta name="author" content="{AUTHOR_FULL} ({AUTHOR_NAME})">
   <link rel="canonical" href="{canonical_url}">
 {chr(10).join(hreflang_lines)}
   <meta property="og:type" content="video.other">
@@ -838,7 +838,7 @@ def build_about_page(lang: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(desc)}">
-  <meta name="author" content="{AUTHOR_FULL} (José Dercy Silva)">
+  <meta name="author" content="{AUTHOR_FULL} ({AUTHOR_NAME})">
   <link rel="canonical" href="{canonical_url}">
   <link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/sobre.html">
   <link rel="alternate" hreflang="en" href="{SITE_URL}/en/about/">
@@ -1085,7 +1085,7 @@ def build_projects_page(projects: list[dict], lang: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(desc)}">
-  <meta name="author" content="{AUTHOR_FULL} (José Dercy Silva)">
+  <meta name="author" content="{AUTHOR_FULL} ({AUTHOR_NAME})">
   <link rel="canonical" href="{canonical_url}">
   <link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/projetos.html">
   <link rel="alternate" hreflang="en" href="{SITE_URL}/en/projects/">
@@ -1234,7 +1234,7 @@ def update_index_html(posts: list[dict], projects: list[dict]) -> None:
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{AUTHOR_NAME}">
   <meta property="og:title" content="{AUTHOR_NAME} | Engenharia de Software Fullstack &amp; Sistemas de Baixo Nível">
-  <meta property="og:description" content="Portfólio técnico de {AUTHOR_NAME} ({AUTHOR_FULL} / José Dercy Silva) — Engenharia de Software Fullstack, APIs, Linguagem C, C++17, Kernel Linux e Arquitetura de Hardware na UFAM.">
+  <meta property="og:description" content="Portfólio técnico de {AUTHOR_NAME} ({AUTHOR_FULL}) — Engenharia de Software Fullstack, APIs, Linguagem C, C++17, Kernel Linux e Arquitetura de Hardware na UFAM.">
   <meta property="og:url" content="{SITE_URL}/">
   <meta property="og:image" content="{SITE_URL}/img/foto_josedercysilva.jpg">
   <meta name="twitter:card" content="summary">
@@ -1502,7 +1502,7 @@ def write_feed_xml(posts: list[dict]) -> None:
     <title>{AUTHOR_NAME} — Publicações Técnicas (PT/EN)</title>
     <link>{SITE_URL}/</link>
     <atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>Relatórios técnicos de sistemas de baixo nível, C/C++17, Kernel Linux, arquitetura de hardware (Verilog/FPGA) e engenharia fullstack por {AUTHOR_FULL} (José Dercy Silva).</description>
+    <description>Relatórios técnicos de sistemas de baixo nível, C/C++17, Kernel Linux, arquitetura de hardware (Verilog/FPGA) e engenharia fullstack por {AUTHOR_FULL} ({AUTHOR_NAME}).</description>
     <language>pt-BR</language>
 {chr(10).join(items)}
   </channel>
@@ -1513,7 +1513,7 @@ def write_feed_xml(posts: list[dict]) -> None:
 
 def write_llms_txt(posts: list[dict], projects: list[dict] | None = None) -> None:
     lines = [
-        f"# {AUTHOR_NAME} ({AUTHOR_FULL} / José Dercy Silva)",
+        f"# {AUTHOR_NAME} ({AUTHOR_FULL})",
         "",
         "> Computer Engineering undergraduate at UFAM (Manaus, Brazil). Technical portfolio and engineering reports covering low-level systems (C/C++17, Linux Kernel, POSIX real-time), hardware architecture (Verilog HDL, Intel MAX 10 FPGA, Processing-in-Memory / CXL 3.0), and fullstack web development.",
         "",

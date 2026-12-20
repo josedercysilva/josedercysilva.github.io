@@ -4,7 +4,7 @@
     <title>José Dercy — Publicações Técnicas (PT/EN)</title>
     <link>https://josedercysilva.github.io/</link>
     <atom:link href="https://josedercysilva.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>Relatórios técnicos de sistemas de baixo nível, C/C++17, Kernel Linux, arquitetura de hardware (Verilog/FPGA) e engenharia fullstack por José Dercy Vieira da Silva Filho (José Dercy Silva).</description>
+    <description>Relatórios técnicos de sistemas de baixo nível, C/C++17, Kernel Linux, arquitetura de hardware (Verilog/FPGA) e engenharia fullstack por José Dercy Silva (José Dercy).</description>
     <language>pt-BR</language>
     <item>
       <title>MIPS 32-bits Pipeline de 5 Estágios em Verilog: Hazards, Síntese na FPGA MAX 10 e Quando Ele Perde para o Monociclo</title>
