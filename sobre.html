@@ -68,7 +68,7 @@
   }
 }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=20">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -78,10 +78,8 @@
   <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
   <header>
     <div class="container nav-container">
-      <a href="index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Artigos</span><span class="accent-char">.</span></a>
+      <a href="index.html" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Home</span><span class="accent-char">.</span></a>
       <nav>
-        <a href="index.html" id="nav-home" data-i18n="nav.home">Início</a>
-        <a href="projetos.html" id="nav-projects" data-i18n="nav.projects">Projetos</a>
         <a href="arquivo.html" id="nav-archive" data-i18n="nav.archive">Publicações</a>
         <a href="sobre.html" id="nav-about" class="active" data-i18n="nav.about">Sobre</a>
 
@@ -120,17 +118,6 @@
   <main class="container" id="about-page-container">
     <article>
       <div style="margin-bottom: 2rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
-          <a href="index.html" id="about-back-link" data-i18n="about.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
-            ← Voltar para a página inicial
-          </a>
-
-          <!-- Botão para alternar idioma dinamicamente -->
-          <a href="en/about/" id="about-translation-btn" class="tag" style="text-decoration: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;">
-            🌐 Read this page in English →
-          </a>
-        </div>
-
         <div class="about-hero">
           <div class="about-hero-text">
             <h1 id="about-title" data-i18n="about.title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem; font-weight: 700;">
@@ -195,7 +182,7 @@
 <h2>Projetos de Sistemas, Kernel &amp; Concorrência</h2>
 <ul>
 <li><strong>Kernel Linux Upstream &amp; PREEMPT_RT</strong> (<code>7.2.y</code> / <code>6.6 LTS</code>): Clonagem e compilação da árvore estável oficial mantida por Greg Kroah-Hartman, customização completa via <code>Kconfig</code> (mantendo suporte a Rust no kernel e metadados BTF, com remoção de símbolos DWARF redundantes), empacotamento nativo via <code>pacman-pkg</code> e validação de boot em bare-metal (<code>7.2.7-jdercy-greg+</code>). Inclui investigação prática de falhas de driver (<code>i915</code>) sob kernel de tempo real.</li>
-<li><strong>Controle &amp; Simulação Concorrente em Tempo Real</strong> (ISO C99 / POSIX Threads / <code>PREEMPT_RT</code>): Malha fechada multi-taxa de um robô móvel diferencial distribuída em 7 threads periódicas (<code>10 ms</code> a <code>50 ms</code>) sem <em>drift</em> (<code>clock_nanosleep</code> com <code>CLOCK_MONOTONIC</code>), 6 canais IPC com <code>PTHREAD_PRIO_INHERIT</code>, análise formal de escalonabilidade (RTA) e visualizador 2D — reduzindo o pior <em>jitter</em> sob carga em ~193,3× sob <code>PREEMPT_RT + SCHED_FIFO</code> (<code>0,0652 ms</code>). <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/rt-mobile-robot-control" rel="noopener noreferrer" target="_blank">GitHub ↗</a><a class="project-link-pill" href="/projetos.html#proj-rt-mobile-robot-control">Detalhes →</a></span></li>
+<li><strong>Controle &amp; Simulação Concorrente em Tempo Real</strong> (ISO C99 / POSIX Threads / <code>PREEMPT_RT</code>): Malha fechada multi-taxa de um robô móvel diferencial distribuída em 7 threads periódicas (<code>10 ms</code> a <code>50 ms</code>) sem <em>drift</em> (<code>clock_nanosleep</code> com <code>CLOCK_MONOTONIC</code>), 6 canais IPC com <code>PTHREAD_PRIO_INHERIT</code>, análise formal de escalonabilidade (RTA) e visualizador 2D — reduzindo o pior <em>jitter</em> sob carga em ~193,3× sob <code>PREEMPT_RT + SCHED_FIFO</code> (<code>0,0652 ms</code>). <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/rt-mobile-robot-control" rel="noopener noreferrer" target="_blank">GitHub ↗</a></span></li>
 <li><strong>Runtime Processing-in-Memory — <code>cent_runtime</code></strong> (C++17 / C ABI / PyTorch): Hardware dispatcher em C++17 com C ABI estável (<code>libcent_runtime.so</code>) e ponte zero-copy para PyTorch voltado à arquitetura Near-Bank PIM CENT (ASPLOS 2025, GDDR6-AiM via CXL 3.0), traduzindo projeções <code>GEMV</code> do Llama-2 7B em pacotes binários de 14 bytes na SRAM de 2 MB (99,95%–99,97% menos tráfego externo) com integração ao Ramulator 2.0. <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/cent-pim-runtime" rel="noopener noreferrer" target="_blank">GitHub ↗</a><a class="project-link-pill" href="/pt/cent-runtime/">Artigo Técnico →</a></span></li>
 <li><strong>Processamento Paralelo de Imagens</strong> (Go / Concorrência): Aplicação concorrente para filtros de imagem (<em>Box Blur</em> e <em>Escala de Cinza</em>) usando <em>goroutines</em> e particionamento matricial, com suíte de benchmarks comparando <em>speedup</em> real, saturação de CPU e custo de <em>context switch</em> frente à Lei de Amdahl. <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/go-concurrent-image-filters" rel="noopener noreferrer" target="_blank">GitHub ↗</a></span></li>
 </ul>
@@ -241,7 +228,6 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
-  <script type="module" src="js/main.js?v=21"></script>
+  <script type="module" src="js/main.js?v=26"></script>
 </body>
 </html>

@@ -78,7 +78,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=20">
   <!-- Fonte Inter e Fira Code para estética de engenharia moderna -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,10 +89,8 @@
   <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
   <header>
     <div class="container nav-container">
-      <a href="index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Artigos</span><span class="accent-char">.</span></a>
+      <a href="index.html" id="nav-brand" class="brand-title active"><span data-i18n="nav.brand">Home</span><span class="accent-char">.</span></a>
       <nav>
-        <a href="index.html" id="nav-home" data-i18n="nav.home">Início</a>
-        <a href="projetos.html" id="nav-projects" data-i18n="nav.projects">Projetos</a>
         <a href="arquivo.html" id="nav-archive" data-i18n="nav.archive">Publicações</a>
         <a href="sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
 
@@ -198,7 +196,7 @@
             <div id="section-projects-subtitle" class="showcase-box-subtitle">Principais repositórios em destaque (3)</div>
           </div>
         </div>
-        <a href="projetos.html" id="projects-cta-btn" class="showcase-see-all">Ver todos →</a>
+        <a href="https://github.com/josedercysilva?tab=repositories" target="_blank" rel="me noopener noreferrer" id="projects-cta-btn" class="showcase-see-all">Ver todos ↗</a>
       </div>
 
       <div id="pinned-projects-grid" class="pinned-projects-grid">
@@ -276,13 +274,11 @@
       <!-- Container onde o JavaScript injeta os artigos dinamicamente -->
       <div id="recent-posts-list">
         <a href="pt/mips-pipeline-verilog/" class="post-card">
-          <div class="post-card-date">13 de dezembro de 2026</div>
           <div class="post-card-title">MIPS 32-bits Pipeline de 5 Estágios em Verilog: Hazards, Síntese na FPGA MAX 10 e Quando Ele Perde para o Monociclo</div>
           <div class="post-card-desc">Implementação em Verilog HDL de um processador MIPS de 5 estágios na FPGA Intel MAX 10 (DE10-Lite), comparando Monociclo, Pipeline sem hazards e Pipeline completo em Fmax e tempo real.</div>
           <div class="post-tags"><span class="tag">#verilog</span><span class="tag">#mips</span><span class="tag">#fpga</span><span class="tag">#arquitetura</span><span class="tag">#rtl</span></div>
         </a>
         <a href="pt/cent-runtime/" class="post-card">
-          <div class="post-card-date">19 de novembro de 2026</div>
           <div class="post-card-title">cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT)</div>
           <div class="post-card-desc">Relatório técnico da implementação de um runtime em C++17 com C ABI nativa para despachar operações GEMV do Llama-2 7B em GDDR6-AiM via CXL 3.0.</div>
           <div class="post-tags"><span class="tag">#c++17</span><span class="tag">#pim</span><span class="tag">#cxl</span><span class="tag">#llm</span><span class="tag">#pytorch</span></div>
@@ -291,7 +287,7 @@
 
       <!-- Botão para o arquivo completo -->
       <div class="archive-action-container">
-        <a href="arquivo.html" id="archive-cta-btn" class="archive-btn">Ver Todos os Artigos (2) →</a>
+        <a href="arquivo.html" id="archive-cta-btn" class="archive-btn">Ver Todas as Publicações →</a>
       </div>
     </section>
   </main>
@@ -303,8 +299,7 @@
     </div>
   </footer>
 
-  <!-- Scripts: marked para renderização de Markdown + módulo principal em Vanilla JS -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script type="module" src="js/main.js?v=21"></script>
+  <!-- Script principal em Vanilla JS -->
+  <script type="module" src="js/main.js?v=26"></script>
 </body>
 </html>

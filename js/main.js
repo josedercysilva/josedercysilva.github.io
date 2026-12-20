@@ -1,6 +1,6 @@
-import { POSTS } from './posts-data.js?v=9';
+import { POSTS } from './posts-data.js?v=11';
 import { PROJECTS } from './projects-data.js?v=3';
-import { UI } from './i18n.js?v=13';
+import { UI } from './i18n.js?v=17';
 
 /* =========================================================
    ESTADO GLOBAL DA APLICAÇÃO
@@ -331,17 +331,21 @@ function renderizarHome() {
       `;
     }).join('');
   }
+  const pubHref = currentLang === 'en' ? 'en/publications/' : 'arquivo.html';
+  const navArchive = document.getElementById('nav-archive');
+  if (navArchive) navArchive.setAttribute('href', pubHref);
   const elProjectsCta = document.getElementById('projects-cta-btn');
-  const projectsHref = currentLang === 'en' ? 'en/projects/' : 'projetos.html';
   if (elProjectsCta) {
     elProjectsCta.textContent = t['projects.seeAll'];
-    elProjectsCta.setAttribute('href', projectsHref);
+    elProjectsCta.setAttribute('href', 'https://github.com/josedercysilva?tab=repositories');
+    elProjectsCta.setAttribute('target', '_blank');
+    elProjectsCta.setAttribute('rel', 'me noopener noreferrer');
   }
-  const navProjects = document.getElementById('nav-projects');
-  if (navProjects) navProjects.setAttribute('href', projectsHref);
 
-  // Publicações Recentes
-  const postsOrdenados = [...POSTS].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+  // Publicações Recentes (apenas artigos locais hospedados no site, ordenados por ranking)
+  const postsOrdenados = POSTS
+    .filter((p) => !p.externalUrl && !(p[currentLang]?.externalUrl) && p[currentLang]?.file)
+    .sort((a, b) => (b.priority ?? 5) - (a.priority ?? 5) || new Date(b.pubDate) - new Date(a.pubDate));
   const recentPosts = postsOrdenados.slice(0, 10);
 
   const elCounter = document.getElementById('section-recent-counter');
@@ -365,7 +369,6 @@ function renderizarHome() {
   if (containerPosts) {
     containerPosts.innerHTML = recentPosts.map((post) => {
       const info = post[currentLang] || post['pt'];
-      const dataFormatada = formatarData(post.pubDate, currentLang);
       const tagsHtml = post.tags && post.tags.length > 0
         ? `<div class="post-tags">${post.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}</div>`
         : '';
@@ -373,7 +376,6 @@ function renderizarHome() {
       const targetLang = post[currentLang] ? currentLang : 'pt';
       return `
         <a href="${targetLang}/${encodeURIComponent(post.slug)}/" class="post-card">
-          <div class="post-card-date">${dataFormatada}</div>
           <div class="post-card-title">${info.title}</div>
           <div class="post-card-desc">${info.description}</div>
           ${tagsHtml}
@@ -384,7 +386,8 @@ function renderizarHome() {
 
   const elArchiveBtn = document.getElementById('archive-cta-btn');
   if (elArchiveBtn) {
-    elArchiveBtn.textContent = t['archive.btn'].replace('{count}', String(postsOrdenados.length));
+    elArchiveBtn.textContent = t['archive.btn'];
+    elArchiveBtn.setAttribute('href', pubHref);
   }
 
   const aboutHref = currentLang === 'en' ? 'en/about/' : 'sobre.html';
@@ -392,74 +395,6 @@ function renderizarHome() {
   if (navAbout) navAbout.setAttribute('href', aboutHref);
   const heroAbout = document.querySelector('.hero-about-card');
   if (heroAbout) heroAbout.setAttribute('href', aboutHref);
-}
-
-function renderizarArquivo() {
-  const t = UI[currentLang];
-  const postsOrdenados = [...POSTS].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-
-  const elDesc = document.getElementById('archive-desc');
-  const container = document.getElementById('archive-years-container');
-
-  if (postsOrdenados.length === 0) {
-    if (elDesc) elDesc.textContent = t['section.empty.desc'];
-    if (container) container.innerHTML = renderEmptyPublicationsBox(t);
-    return;
-  }
-
-  if (elDesc) {
-    elDesc.textContent = t['archive.desc'].replace('{count}', String(postsOrdenados.length));
-  }
-
-  const postsPorAno = postsOrdenados.reduce((acc, post) => {
-    const ano = post.pubDate.split('-')[0];
-    if (!acc[ano]) acc[ano] = [];
-    acc[ano].push(post);
-    return acc;
-  }, {});
-
-  const anos = Object.keys(postsPorAno).sort((a, b) => Number(b) - Number(a));
-
-  if (container) {
-    container.innerHTML = anos.map((ano) => {
-      const listaHtml = postsPorAno[ano].map((post) => {
-        const info = post[currentLang] || post['pt'];
-        const dataFormatada = formatarData(post.pubDate, currentLang, 'short');
-        const tagsHtml = post.tags && post.tags.length > 0
-          ? `<div style="margin-top: 0.4rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
-              ${post.tags.map(tag => `<span class="tag" style="font-size: 0.7rem; padding: 0.1rem 0.5rem;">#${tag}</span>`).join('')}
-             </div>`
-          : '';
-
-        const targetLang = post[currentLang] ? currentLang : 'pt';
-        return `
-          <a href="${targetLang}/${encodeURIComponent(post.slug)}/" class="archive-row">
-            <div>
-              <span class="archive-row-title">${info.title}</span>
-              ${tagsHtml}
-            </div>
-            <span class="archive-row-date">${dataFormatada}</span>
-          </a>
-        `;
-      }).join('');
-
-      return `
-        <div style="margin-bottom: 3rem;">
-          <h2 style="font-family: var(--font-mono); color: var(--accent); font-size: 1.3rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem;">
-            ${ano}
-          </h2>
-          <div>
-            ${listaHtml}
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  const navAbout = document.getElementById('nav-about');
-  if (navAbout) navAbout.setAttribute('href', currentLang === 'en' ? 'en/about/' : 'sobre.html');
-  const navProjects = document.getElementById('nav-projects');
-  if (navProjects) navProjects.setAttribute('href', currentLang === 'en' ? 'en/projects/' : 'projetos.html');
 }
 
 async function renderizarPost() {
@@ -790,8 +725,6 @@ function renderizarPagina() {
 
   if (document.getElementById('recent-posts-list')) {
     renderizarHome();
-  } else if (document.getElementById('archive-years-container')) {
-    renderizarArquivo();
   } else if (document.getElementById('post-body')) {
     renderizarPost();
   } else if (document.getElementById('about-page-container')) {
@@ -799,25 +732,57 @@ function renderizarPagina() {
   }
 }
 
+function inicializarFiltrosPublicacoes() {
+  const buttons = Array.from(document.querySelectorAll('.pub-filter-btn[data-filter]'));
+  const cards = Array.from(document.querySelectorAll('.pub-list-card[data-kind]'));
+  const countEl = document.getElementById('pub-filter-count');
+  if (!buttons.length || !cards.length) return;
+
+  const applyFilter = (filter) => {
+    let visible = 0;
+    cards.forEach((card) => {
+      const match = filter === 'all' || card.dataset.kind === filter;
+      card.hidden = !match;
+      if (match) visible += 1;
+    });
+    buttons.forEach((btn) => {
+      const isActive = btn.dataset.filter === filter;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+    if (countEl) {
+      countEl.textContent = currentLang === 'en'
+        ? `Showing ${visible} of ${cards.length}`
+        : `Exibindo ${visible} de ${cards.length}`;
+    }
+  };
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
+  });
+
+  const initial = new URLSearchParams(window.location.search).get('filter');
+  if (initial && buttons.some((b) => b.dataset.filter === initial)) {
+    applyFilter(initial);
+  }
+}
+
 function atualizarNavAtiva() {
   const path = window.location.pathname;
-  const navHome = document.getElementById('nav-home');
-  const navProjects = document.getElementById('nav-projects');
-  const navAbout = document.getElementById('nav-about');
+  const navBrand = document.getElementById('nav-brand');
   const navArchive = document.getElementById('nav-archive');
+  const navAbout = document.getElementById('nav-about');
 
-  [navHome, navProjects, navAbout, navArchive].forEach((el) => {
+  [navBrand, navArchive, navAbout].forEach((el) => {
     if (el) el.classList.remove('active');
   });
 
-  if (path.includes('projetos.html') || path.includes('/en/projects/')) {
-    if (navProjects) navProjects.classList.add('active');
-  } else if (path.includes('arquivo.html')) {
+  if (path.includes('arquivo.html') || path.includes('/en/publications/')) {
     if (navArchive) navArchive.classList.add('active');
   } else if (path.includes('sobre.html') || path.includes('/en/about/')) {
     if (navAbout) navAbout.classList.add('active');
   } else if (!path.includes('post.html') && !path.includes('/pt/') && !path.includes('/en/')) {
-    if (navHome) navHome.classList.add('active');
+    if (navBrand) navBrand.classList.add('active');
   }
 }
 
@@ -870,7 +835,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (staticPage) {
     const outroIdioma = currentLang === 'pt' ? 'en' : 'pt';
-    const altBtn = document.getElementById('post-translation-btn') || document.getElementById('about-translation-btn') || document.getElementById('projects-translation-btn');
+    const altBtn = document.getElementById('post-translation-btn') || document.getElementById('about-translation-btn') || document.getElementById('projects-translation-btn') || document.getElementById('publications-translation-btn');
     if (altBtn) {
       altBtn.addEventListener('click', (e) => {
         if (document.body.dataset.altUrl) {
@@ -882,18 +847,10 @@ document.addEventListener('DOMContentLoaded', () => {
     aplicarSyntaxHighlight(document.getElementById('post-body') || document.getElementById('about-body'));
     if (staticPage === 'post') {
       inicializarVideosNoArtigo(document.getElementById('post-body'));
+    } else if (staticPage === 'publications') {
+      inicializarFiltrosPublicacoes();
     }
     return;
-  }
-
-  const navBrand = document.getElementById('nav-brand');
-  const secPublicacoes = document.getElementById('publicacoes');
-  if (navBrand && secPublicacoes) {
-    navBrand.addEventListener('click', (e) => {
-      e.preventDefault();
-      secPublicacoes.scrollIntoView({ behavior: 'smooth' });
-      history.pushState(null, '', '#publicacoes');
-    });
   }
 
   renderizarPagina();
