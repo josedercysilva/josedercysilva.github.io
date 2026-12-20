@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What Is CXL (Compute Express Link)? How It Works Over PCIe and What Changes with CXL 3.0 | José Dercy</title>
+  <meta name="description" content="Technical overview of cache coherence (CXL.cache/CXL.mem), Type 1–3 devices, memory pooling, and how CXL 3.0 enables GPU-free LLM inference.">
+  <meta name="author" content="José Dercy Silva (José Dercy)">
+  <meta name="keywords" content="cxl, hardware, architecture, linux">
+  <link rel="canonical" href="https://josedercysilva.github.io/en/cxl-compute-express-link/">
+  <link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/cxl-compute-express-link/">
+  <link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/cxl-compute-express-link/">
+  <link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/cxl-compute-express-link/">
+  <link rel="alternate" type="application/rss+xml" title="José Dercy RSS Feed" href="https://josedercysilva.github.io/feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="José Dercy">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:title" content="What Is CXL (Compute Express Link)? How It Works Over PCIe and What Changes with CXL 3.0">
+  <meta property="og:description" content="Technical overview of cache coherence (CXL.cache/CXL.mem), Type 1–3 devices, memory pooling, and how CXL 3.0 enables GPU-free LLM inference.">
+  <meta property="og:url" content="https://josedercysilva.github.io/en/cxl-compute-express-link/">
+  <meta property="og:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
+  <meta property="article:published_time" content="2026-12-15">
+  <meta property="article:author" content="José Dercy Silva">
+  <meta property="article:tag" content="cxl">
+  <meta property="article:tag" content="hardware">
+  <meta property="article:tag" content="architecture">
+  <meta property="article:tag" content="linux">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What Is CXL (Compute Express Link)? How It Works Over PCIe and What Changes with CXL 3.0">
+  <meta name="twitter:description" content="Technical overview of cache coherence (CXL.cache/CXL.mem), Type 1–3 devices, memory pooling, and how CXL 3.0 enables GPU-free LLM inference.">
+  <meta name="twitter:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "What Is CXL (Compute Express Link)? How It Works Over PCIe and What Changes with CXL 3.0",
+  "description": "Technical overview of cache coherence (CXL.cache/CXL.mem), Type 1–3 devices, memory pooling, and how CXL 3.0 enables GPU-free LLM inference.",
+  "inLanguage": "en",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "url": "https://josedercysilva.github.io/en/cxl-compute-express-link/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://josedercysilva.github.io/en/cxl-compute-express-link/"
+  },
+  "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+  "keywords": "cxl, hardware, architecture, linux",
+  "author": {
+    "@type": "Person",
+    "name": "José Dercy",
+    "alternateName": [
+      "José Dercy Silva",
+      "josedercysilva"
+    ],
+    "url": "https://josedercysilva.github.io/",
+    "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+    "jobTitle": "Computer Engineering Undergraduate & Systems / Fullstack Developer",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Universidade Federal do Amazonas (UFAM)"
+    },
+    "sameAs": [
+      "https://github.com/josedercysilva",
+      "https://www.linkedin.com/in/josedercysilva",
+      "https://www.tabnews.com.br/josedercysilva",
+      "https://dev.to/josedercysilva",
+      "https://news.ycombinator.com/user?id=josedercysilva",
+      "https://lattes.cnpq.br/9814091576022006"
+    ],
+    "knowsAbout": [
+      "C",
+      "C++17",
+      "Linux Kernel",
+      "PREEMPT_RT",
+      "POSIX Threads",
+      "Verilog HDL",
+      "FPGA",
+      "MIPS Architecture",
+      "Processing-in-Memory",
+      "CXL 3.0",
+      "PyTorch",
+      "Go",
+      "Web Development"
+    ]
+  }
+}
+  </script>
+  <link rel="stylesheet" href="../../css/style.css?v=20">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-static-page="post" data-page-lang="en" data-alt-url="../../pt/cxl-compute-express-link/">
+
+  <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
+  <header>
+    <div class="container nav-container">
+      <a href="../../index.html" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Home</span><span class="accent-char">.</span></a>
+      <nav>
+        <a href="../../en/publications/" id="nav-archive" data-i18n="nav.archive">Publications</a>
+        <a href="../../en/about/" id="nav-about" data-i18n="nav.about">About</a>
+
+        <!-- Seletor de Idioma -->
+        <div class="seletor-idioma">
+          <button id="btn-lang-pt" class="btn-idioma" type="button" aria-label="Português">PT</button>
+          <button id="btn-lang-en" class="btn-idioma ativo" type="button" aria-label="English">EN</button>
+        </div>
+
+        <!-- Interruptor de Tema (Sol - Pílula Verde - Lua) -->
+        <div class="tema-toggle-container">
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <label class="switch" for="toggle-tema" aria-label="Alternar tema escuro/claro">
+            <input type="checkbox" id="toggle-tema" checked>
+            <span class="slider"></span>
+          </label>
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== LEITOR DE ARTIGO ==================== -->
+  <main class="container">
+    <article>
+      <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <a href="../../en/publications/" id="post-back-link" data-i18n="post.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
+            ← Back to publications
+          </a>
+
+          <a href="../../pt/cxl-compute-express-link/" id="post-translation-btn" class="tag" style="text-decoration: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;">🌐 Leia este artigo em Português →</a>
+        </div>
+
+        <h1 id="post-title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem;">
+          What Is CXL (Compute Express Link)? How It Works Over PCIe and What Changes with CXL 3.0
+        </h1>
+
+        <p id="post-desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
+          Technical overview of cache coherence (CXL.cache/CXL.mem), Type 1–3 devices, memory pooling, and how CXL 3.0 enables GPU-free LLM inference.
+        </p>
+
+        <div id="post-tags" class="post-tags">
+          <span class="tag">#cxl</span><span class="tag">#hardware</span><span class="tag">#architecture</span><span class="tag">#linux</span>
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin-bottom: 2.5rem;" />
+
+      <!-- Conteúdo do Markdown pré-renderizado -->
+      <div id="post-body" class="prose">
+<p><strong>CXL (Compute Express Link)</strong> is an open, high-speed, low-latency interconnect standard built on top of the PCI Express (PCIe) physical layer. It was designed to allow CPUs, accelerators, and memory expansion modules to share memory with hardware cache coherency—something traditional PCIe does not natively provide.</p>
+<p>In practice, CXL addresses one of the longest-standing bottlenecks in modern server architecture: the physical limit on how much RAM (and bandwidth) can be attached directly to a CPU's pins.</p>
+<hr/>
+<h2>1. Why Traditional PCIe Isn't Enough</h2>
+<p>In a conventional server, each CPU has a fixed number of DDR memory channels (the DIMM slots on the motherboard). As core counts grow or workloads demand hundreds of gigabytes of RAM (such as in-memory databases or LLM inference), three bottlenecks emerge:</p>
+<ul>
+<li><strong>Per-socket capacity and bandwidth limits:</strong> you cannot simply add more DDR channels without drastically increasing CPU cost and pin count.</li>
+<li><strong>Isolated accelerator memory:</strong> devices attached over traditional PCIe (such as GPUs and FPGAs) operate in a separate memory address space from the host. To exchange data at high throughput, software must explicitly manage DMA transfers between CPU RAM and device memory, with no automatic hardware cache coherency.</li>
+<li><strong>Stranded memory:</strong> in data centers, a server often runs out of available CPU cores while still having tens of gigabytes of free RAM that other nodes cannot access.</li>
+</ul>
+<p>CXL reuses the electrical and mechanical infrastructure of PCIe, but replaces the rigid I/O model with a protocol suite capable of treating remote memory as a cache-coherent part of the system.</p>
+<hr/>
+<h2>2. How CXL Works: The Three Subprotocols</h2>
+<p>The CXL specification defines three subprotocols multiplexed over the same physical PCIe link:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Subprotocol</th>
+<th style="text-align:left">Primary Function</th>
+<th style="text-align:left">How It Works in Practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>CXL.io</code></td>
+<td style="text-align:left">Discovery, configuration, interrupts, and traditional I/O</td>
+<td style="text-align:left">Functionally equivalent to standard PCIe; mandatory across all CXL devices</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>CXL.cache</code></td>
+<td style="text-align:left">Coherent device access to host memory</td>
+<td style="text-align:left">Allows an accelerator to cache copies of CPU RAM data without breaking coherency</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>CXL.mem</code></td>
+<td style="text-align:left">Coherent CPU access to device memory</td>
+<td style="text-align:left">Allows the CPU to access and cache memory on a CXL board directly using <code>load</code>/<code>store</code> instructions (<em>Write-Back</em> semantics, no DMA required)</td>
+</tr>
+</tbody>
+</table>
+<p>The key architectural leap lies in <code>CXL.mem</code> and <code>CXL.cache</code>: unlike conventional MMIO over PCIe (uncacheable or <em>Write-Combining</em>), the controller maps device memory into the host's cacheable address space and maintains hardware coherency between processor caches and attached memory.</p>
+<pre><code class="language-text">+---------------------------+        PCIe Bus (5.0 / 6.0)          +---------------------------+
+|         Host CPU          | &lt;======== CXL.io (control / DMA) ===&gt; |        CXL Device         |
+|    (Caches + Local RAM)   | &lt;====== CXL.cache (dev -&gt; host RAM) &gt; |  (Accelerator or Memory)  |
+|                           | &lt;====== CXL.mem (host -&gt; dev RAM) ==&gt; |                           |
++---------------------------+                                      +---------------------------+
+</code></pre>
+<hr/>
+<h2>3. The 3 CXL Device Types (Type 1, Type 2, and Type 3)</h2>
+<p>Not every device needs to implement all three subprotocols. Consequently, the specification groups hardware into three categories:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Type</th>
+<th style="text-align:left">Subprotocols</th>
+<th style="text-align:left">Role</th>
+<th style="text-align:left">Typical Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Type 1</strong></td>
+<td style="text-align:left"><code>CXL.io</code> + <code>CXL.cache</code></td>
+<td style="text-align:left">Accelerators without host-exposed local memory that need coherent access to CPU RAM</td>
+<td style="text-align:left">SmartNICs, networking or compression accelerators</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Type 2</strong></td>
+<td style="text-align:left"><code>CXL.io</code> + <code>CXL.cache</code> + <code>CXL.mem</code></td>
+<td style="text-align:left">Accelerators with their own local memory and bidirectional coherency with the host</td>
+<td style="text-align:left">GPUs, FPGAs, AI accelerators</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Type 3</strong></td>
+<td style="text-align:left"><code>CXL.io</code> + <code>CXL.mem</code></td>
+<td style="text-align:left">Memory expanders and memory pools managed directly by the CPU</td>
+<td style="text-align:left">CXL DDR5/GDDR memory expansion boards, <em>memory pooling</em> drawers</td>
+</tr>
+</tbody>
+</table>
+<p>From the operating system's perspective—for instance, in the Linux kernel, which includes a dedicated CXL subsystem—a Type 3 device can be exposed as a <strong>CPU-less NUMA node</strong>. This lets the OS integrate that memory into <em>memory tiering</em> layers and allows applications to use it via <code>mmap</code> or standard allocators without rewriting code (albeit at slightly higher latency than local socket-attached DRAM).</p>
+<hr/>
+<h2>4. Evolution: CXL 1.1, CXL 2.0, CXL 3.0, and Beyond</h2>
+<p>The standard has evolved from simple point-to-point links to full switched fabrics:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Version</th>
+<th style="text-align:left">Physical Layer</th>
+<th style="text-align:left">Per-Lane Rate</th>
+<th style="text-align:left">Key Advances</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>CXL 1.0 / 1.1</strong></td>
+<td style="text-align:left">PCIe 5.0</td>
+<td style="text-align:left">32 GT/s</td>
+<td style="text-align:left">Direct point-to-point connection (1 CPU to 1 device)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CXL 2.0</strong></td>
+<td style="text-align:left">PCIe 5.0</td>
+<td style="text-align:left">32 GT/s</td>
+<td style="text-align:left">Introduction of single-level switches, basic <em>memory pooling</em>, and persistent memory support</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CXL 3.0</strong></td>
+<td style="text-align:left">PCIe 6.0 (256B flits)</td>
+<td style="text-align:left">64 GT/s</td>
+<td style="text-align:left">Double the transfer rate, multi-level switches (<em>fabric</em> up to 4,096 nodes), true multi-host memory sharing, <em>back-invalidation</em>, and <em>peer-to-peer</em> access</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CXL 4.0</strong></td>
+<td style="text-align:left">PCIe 7.0 (256B flits)</td>
+<td style="text-align:left">128 GT/s</td>
+<td style="text-align:left">Double the bandwidth over the same fabric architecture (following incremental 3.1 and 3.2 revisions), preserving backward compatibility</td>
+</tr>
+</tbody>
+</table>
+<p>The architectural turning point arrived with <strong>CXL 3.0</strong> (published by the CXL Consortium in 2022): memory is no longer trapped inside a single machine, allowing a CXL switch to connect dozens of memory devices or accelerators to one or more hosts while allocating and sharing memory regions on demand.</p>
+<hr/>
+<h2>5. A Concrete CXL 3.0 Example: GPU-Free LLM Inference (CENT)</h2>
+<p>One of the most compelling uses of CXL 3.0 in current computer architecture research is combining memory expansion with <em>Processing-in-Memory</em> (PIM).</p>
+<p>In long-generation Large Language Model (LLM) inference workloads, up to ~98% of runtime can be spent in the <em>decoding</em> phase (token-by-token generation), which is heavily <em>memory-bound</em>. The CENT architecture, proposed in <a href="https://doi.org/10.1145/3676641.3716267" rel="noopener noreferrer" target="_blank"><em>PIM Is All You Need: A CXL-Enabled GPU-Free System for Large Language Model Inference</em></a> (Gu et al., ASPLOS '25—also available as an <a href="https://arxiv.org/abs/2502.07578" rel="noopener noreferrer" target="_blank">arXiv preprint</a>), connects a host CPU to 32 CXL devices through a 48-port CXL 3.0 switch. Each board uses a PIM-PNM hierarchy: GDDR6-AiM chips execute vector-matrix multiplications (<code>GEMV</code>) directly inside the DRAM banks, while on-board PNM (<em>Processing-Near-Memory</em>) units handle non-linear operations such as <code>Softmax</code> and <code>RMSNorm</code>.</p>
+<p>In this topology, CXL 3.0 makes it possible to scale capacity (512 GB distributed across 32 devices) while keeping interconnect cost low (in the paper's cost breakdown, the 32 CXL controllers and 48-port switch total under $872), with each board drawing roughly 32.4 W.</p>
+<p>As a hands-on study of the software stack behind this design, I documented and implemented <a href="https://github.com/josedercysilva/cent-pim-runtime" rel="noopener noreferrer" target="_blank"><code>cent_runtime</code></a>—a hardware dispatcher in C++17, C ABI, and Python/PyTorch that lowers Llama-2 7B linear layers to the CENT ISA and emits <code>.trace</code> files for the cycle-accurate Ramulator 2.0 simulator. If you want to explore the implementation details and simulation numbers:</p>
+<ul>
+<li><strong>Technical report:</strong> <a href="/en/cent-runtime/">cent_runtime: C++17 Runtime and C ABI for the CENT Near-Bank PIM Architecture</a> (<a href="/pt/cent-runtime/">also available in Portuguese</a>)</li>
+<li><strong>Source code:</strong> <a href="https://github.com/josedercysilva/cent-pim-runtime" rel="noopener noreferrer" target="_blank"><code>github.com/josedercysilva/cent-pim-runtime</code></a></li>
+</ul>
+<hr/>
+<h2>6. Summary</h2>
+<ul>
+<li>CXL does not physically replace PCIe: it runs over the PCIe physical layer (5.0 through 7.0), adding hardware cache coherency (<code>CXL.cache</code>) and direct cacheable memory access (<code>CXL.mem</code>).</li>
+<li>It solves two problems at once: memory expansion and sharing (Type 3 and <em>pooling</em> starting in CXL 2.0/3.0) and coherent accelerator integration (Type 1 and Type 2).</li>
+<li>It eliminates manual data copies and enables data center architectures beyond the traditional CPU + GPU model, including in-memory databases and Near-Memory / Processing-in-Memory AI accelerators.</li>
+</ul>
+<hr/>
+<h2>References and Related Reading</h2>
+<ol>
+<li><strong>Compute Express Link Consortium (2022).</strong> <em>Compute Express Link (CXL) Specification, Revision 3.0, Version 1.0</em>. Beaverton, OR: CXL Consortium. Available at: <a href="https://computeexpresslink.org/" rel="noopener noreferrer" target="_blank">computeexpresslink.org</a></li>
+<li><strong>Gu, Y., Khadem, A., et al. (2025).</strong> <em>PIM Is All You Need: A CXL-Enabled GPU-Free System for Large Language Model Inference</em>. ASPLOS '25 (30th ACM International Conference on Architectural Support for Programming Languages and Operating Systems). DOI: <a href="https://doi.org/10.1145/3676641.3716267" rel="noopener noreferrer" target="_blank">10.1145/3676641.3716267</a> | arXiv: <a href="https://arxiv.org/abs/2502.07578" rel="noopener noreferrer" target="_blank">2502.07578</a></li>
+<li><strong>Patterson, D. A., &amp; Hennessy, J. L. (2014).</strong> <em>Computer Organization and Design: The Hardware/Software Interface</em> (5th ed.), Chapter 5: <em>Exploiting Memory Hierarchy</em>.</li>
+</ol>
+
+      </div>
+    </article>
+  </main>
+
+  <!-- ==================== RODAPÉ ==================== -->
+  <footer>
+    <div class="container">
+      <p id="footer-text" data-i18n="footer.text">José Dercy • Built with focus on simplicity and technical substance.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/verilog.min.js"></script>
+  <script type="module" src="../../js/main.js?v=27"></script>
+</body>
+</html>

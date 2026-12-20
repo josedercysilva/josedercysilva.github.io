@@ -17,7 +17,7 @@ from markdown_it import MarkdownIt
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://josedercysilva.github.io"
 CSS_VER = "20"
-JS_VER = "26"
+JS_VER = "27"
 
 AUTHOR_NAME = "José Dercy"
 AUTHOR_FULL = "José Dercy Silva"
@@ -1310,10 +1310,11 @@ def update_index_html(posts: list[dict], projects: list[dict]) -> None:
 
 
 def update_post_html(posts: list[dict]) -> None:
+    local_posts = [p for p in posts if p.get("pt", {}).get("file")]
     links = "\n".join(
         f'          <li><a href="pt/{p["slug"]}/">{html.escape(p["pt"]["title"])} (PT)</a> · '
         f'<a href="en/{p["slug"]}/">{html.escape(p["en"]["title"])} (EN)</a></li>'
-        for p in posts
+        for p in local_posts
     )
     noscript_block = (
         f'<div id="post-body" class="prose">\n'

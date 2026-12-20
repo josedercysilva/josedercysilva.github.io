@@ -60,13 +60,12 @@ export const POSTS = [
     "pt": {
       "title": "O que é CXL (Compute Express Link)? Como funciona em cima do PCIe e o que muda com o CXL 3.0",
       "description": "Visão técnica de coerência de cache (CXL.cache/CXL.mem), dispositivos Type 1–3, memory pooling e como o CXL 3.0 viabiliza inferência de LLMs sem GPU.",
-      "externalUrl": "https://dev.to/josedercysilva/o-que-e-cxl-compute-express-link-como-funciona-em-cima-do-pcie-e-o-que-muda-com-o-cxl-30-175l"
+      "file": "posts/cxl-compute-express-link/pt.md"
     },
     "en": {
       "title": "What Is CXL (Compute Express Link)? How It Works Over PCIe and What Changes with CXL 3.0",
       "description": "Technical overview of cache coherence (CXL.cache/CXL.mem), Type 1–3 devices, memory pooling, and how CXL 3.0 enables GPU-free LLM inference.",
-      "externalUrl": "https://dev.to/josedercysilva/what-is-cxl-compute-express-link-how-it-works-over-pcie-and-what-changes-with-cxl-30-bd8"
-    },
-    "sourceLabel": "DEV.to"
+      "file": "posts/cxl-compute-express-link/en.md"
+    }
   }
 ];
