@@ -74,5 +74,39 @@
         "Hybrid split between Near-Bank PIM (GEMV) and Host PyTorch (Softmax, RMSNorm, SiLU, RoPE) with numerical validation and optional Ramulator 2.0 cycle simulation."
       ]
     }
+  },
+  {
+    "id": "rt-mobile-robot-control",
+    "pinned": true,
+    "year": "2026",
+    "repo": "josedercysilva/rt-mobile-robot-control",
+    "repoUrl": "https://github.com/josedercysilva/rt-mobile-robot-control",
+    "license": "MIT",
+    "primaryLanguage": "C",
+    "languageColor": "#a8b9cc",
+    "languages": ["ISO C99", "POSIX Threads", "Linux PREEMPT_RT", "Python"],
+    "tags": ["c99", "posix-threads", "preempt-rt", "real-time", "sched-fifo", "control-systems"],
+    "pt": {
+      "category": "Sistemas de Tempo Real & Concorrência POSIX",
+      "title": "Controle e Simulação em Tempo Real de Robô Móvel Diferencial (ISO C99 / PREEMPT_RT)",
+      "shortDesc": "Simulação concorrente multi-taxa (7 threads POSIX, SCHED_FIFO e Linux PREEMPT_RT) de robô móvel diferencial em ISO C99 com análise RTA e visualizador 2D.",
+      "description": "Simulação concorrente em malha fechada multi-taxa de um robô móvel com tração diferencial implementada em ISO C99 e POSIX Threads, combinando linearização por realimentação, modelo de referência, herança de prioridade (PTHREAD_PRIO_INHERIT), análise formal de escalonabilidade (RTA) e visualizador espacial 2D.",
+      "highlights": [
+        "Redução de ~193,3× no pior caso de jitter sob carga híbrida com Linux PREEMPT_RT + SCHED_FIFO (de 12,6004 ms no SCHED_OTHER para 0,0652 ms).",
+        "Arquitetura multi-taxa com 7 threads periódicas (10 ms a 50 ms) sem drift (clock_nanosleep + CLOCK_MONOTONIC), 6 canais IPC com PTHREAD_PRIO_INHERIT e estatística online O(1) via algoritmo de Welford.",
+        "Análise formal de tempo de resposta (RTA) comprovando escalonabilidade (pior resposta Rg = 0,3409 ms ≤ 50 ms) e visualizador espacial 2D interativo em Python/Tkinter."
+      ]
+    },
+    "en": {
+      "category": "Real-Time Systems & POSIX Concurrency",
+      "title": "Real-Time Simulation & Closed-Loop Control of a Differential-Drive Mobile Robot (ISO C99 / PREEMPT_RT)",
+      "shortDesc": "Multi-rate concurrent simulation (7 POSIX threads, SCHED_FIFO & Linux PREEMPT_RT) of a differential mobile robot in ISO C99 with formal RTA and 2D visualizer.",
+      "description": "Multi-rate closed-loop concurrent simulation of a differential-drive mobile robot built in ISO C99 and POSIX Threads, combining feedback linearization, reference-model tracking, priority inheritance (PTHREAD_PRIO_INHERIT), formal Response-Time Analysis (RTA), and an interactive 2D spatial visualizer.",
+      "highlights": [
+        "~193.3× worst-case jitter reduction under synthetic CPU/IPC load using Linux PREEMPT_RT + SCHED_FIFO (from 12.6004 ms under SCHED_OTHER down to 0.0652 ms).",
+        "Multi-rate architecture across 7 periodic threads (10 ms to 50 ms) with drift-free timing (clock_nanosleep + CLOCK_MONOTONIC), 6 IPC channels with PTHREAD_PRIO_INHERIT, and O(1) online Welford statistics.",
+        "Formal Response-Time Analysis (RTA) proving schedulability (worst-case response Rg = 0.3409 ms ≤ 50 ms) paired with an interactive 2D spatial visualizer in Python/Tkinter."
+      ]
+    }
   }
 ]

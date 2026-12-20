@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Projetos | José Dercy (José Dercy Vieira da Silva Filho)</title>
-  <meta name="description" content="Projetos open-source e implementações técnicas de José Dercy: processador MIPS 32-bits em Verilog HDL na FPGA DE10-Lite, runtime C++17 e PyTorch para arquitetura CENT (PIM sobre CXL 3.0) e sistemas de baixo nível.">
+  <meta name="description" content="Projetos open-source de José Dercy: processador MIPS em Verilog/FPGA (DE10-Lite), runtime C++17/PyTorch para CENT (PIM/CXL) e tempo real em C99/PREEMPT_RT.">
   <meta name="author" content="José Dercy Vieira da Silva Filho (José Dercy Silva)">
   <link rel="canonical" href="https://josedercysilva.github.io/projetos.html">
   <link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/projetos.html">
@@ -15,19 +15,19 @@
   <meta property="og:site_name" content="José Dercy">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Projetos | José Dercy (José Dercy Vieira da Silva Filho)">
-  <meta property="og:description" content="Projetos open-source e implementações técnicas de José Dercy: processador MIPS 32-bits em Verilog HDL na FPGA DE10-Lite, runtime C++17 e PyTorch para arquitetura CENT (PIM sobre CXL 3.0) e sistemas de baixo nível.">
+  <meta property="og:description" content="Projetos open-source de José Dercy: processador MIPS em Verilog/FPGA (DE10-Lite), runtime C++17/PyTorch para CENT (PIM/CXL) e tempo real em C99/PREEMPT_RT.">
   <meta property="og:url" content="https://josedercysilva.github.io/projetos.html">
   <meta property="og:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Projetos | José Dercy (José Dercy Vieira da Silva Filho)">
-  <meta name="twitter:description" content="Projetos open-source e implementações técnicas de José Dercy: processador MIPS 32-bits em Verilog HDL na FPGA DE10-Lite, runtime C++17 e PyTorch para arquitetura CENT (PIM sobre CXL 3.0) e sistemas de baixo nível.">
+  <meta name="twitter:description" content="Projetos open-source de José Dercy: processador MIPS em Verilog/FPGA (DE10-Lite), runtime C++17/PyTorch para CENT (PIM/CXL) e tempo real em C99/PREEMPT_RT.">
   <meta name="twitter:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": "Projetos | José Dercy (José Dercy Vieira da Silva Filho)",
-  "description": "Projetos open-source e implementações técnicas de José Dercy: processador MIPS 32-bits em Verilog HDL na FPGA DE10-Lite, runtime C++17 e PyTorch para arquitetura CENT (PIM sobre CXL 3.0) e sistemas de baixo nível.",
+  "description": "Projetos open-source de José Dercy: processador MIPS em Verilog/FPGA (DE10-Lite), runtime C++17/PyTorch para CENT (PIM/CXL) e tempo real em C99/PREEMPT_RT.",
   "url": "https://josedercysilva.github.io/projetos.html",
   "inLanguage": "pt-BR",
   "author": {
@@ -52,6 +52,21 @@
       "https://dev.to/josedercysilva",
       "https://news.ycombinator.com/user?id=josedercysilva",
       "https://lattes.cnpq.br/9814091576022006"
+    ],
+    "knowsAbout": [
+      "C",
+      "C++17",
+      "Linux Kernel",
+      "PREEMPT_RT",
+      "POSIX Threads",
+      "Verilog HDL",
+      "FPGA",
+      "MIPS Architecture",
+      "Processing-in-Memory",
+      "CXL 3.0",
+      "PyTorch",
+      "Go",
+      "Web Development"
     ]
   },
   "mainEntity": {
@@ -94,6 +109,21 @@
               "https://dev.to/josedercysilva",
               "https://news.ycombinator.com/user?id=josedercysilva",
               "https://lattes.cnpq.br/9814091576022006"
+            ],
+            "knowsAbout": [
+              "C",
+              "C++17",
+              "Linux Kernel",
+              "PREEMPT_RT",
+              "POSIX Threads",
+              "Verilog HDL",
+              "FPGA",
+              "MIPS Architecture",
+              "Processing-in-Memory",
+              "CXL 3.0",
+              "PyTorch",
+              "Go",
+              "Web Development"
             ]
           }
         }
@@ -136,6 +166,78 @@
               "https://dev.to/josedercysilva",
               "https://news.ycombinator.com/user?id=josedercysilva",
               "https://lattes.cnpq.br/9814091576022006"
+            ],
+            "knowsAbout": [
+              "C",
+              "C++17",
+              "Linux Kernel",
+              "PREEMPT_RT",
+              "POSIX Threads",
+              "Verilog HDL",
+              "FPGA",
+              "MIPS Architecture",
+              "Processing-in-Memory",
+              "CXL 3.0",
+              "PyTorch",
+              "Go",
+              "Web Development"
+            ]
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "item": {
+          "@type": "SoftwareSourceCode",
+          "name": "Controle e Simulação em Tempo Real de Robô Móvel Diferencial (ISO C99 / PREEMPT_RT)",
+          "description": "Simulação concorrente em malha fechada multi-taxa de um robô móvel com tração diferencial implementada em ISO C99 e POSIX Threads, combinando linearização por realimentação, modelo de referência, herança de prioridade (PTHREAD_PRIO_INHERIT), análise formal de escalonabilidade (RTA) e visualizador espacial 2D.",
+          "codeRepository": "https://github.com/josedercysilva/rt-mobile-robot-control",
+          "programmingLanguage": [
+            "ISO C99",
+            "POSIX Threads",
+            "Linux PREEMPT_RT",
+            "Python"
+          ],
+          "keywords": "c99, posix-threads, preempt-rt, real-time, sched-fifo, control-systems",
+          "license": "https://opensource.org/licenses/MIT",
+          "author": {
+            "@type": "Person",
+            "name": "José Dercy",
+            "alternateName": [
+              "José Dercy Silva",
+              "José Dercy Vieira da Silva Filho",
+              "josedercysilva"
+            ],
+            "url": "https://josedercysilva.github.io/",
+            "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+            "jobTitle": "Computer Engineering Undergraduate & Systems / Fullstack Developer",
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Universidade Federal do Amazonas (UFAM)"
+            },
+            "sameAs": [
+              "https://github.com/josedercysilva",
+              "https://www.linkedin.com/in/josedercysilva",
+              "https://www.tabnews.com.br/josedercysilva",
+              "https://dev.to/josedercysilva",
+              "https://news.ycombinator.com/user?id=josedercysilva",
+              "https://lattes.cnpq.br/9814091576022006"
+            ],
+            "knowsAbout": [
+              "C",
+              "C++17",
+              "Linux Kernel",
+              "PREEMPT_RT",
+              "POSIX Threads",
+              "Verilog HDL",
+              "FPGA",
+              "MIPS Architecture",
+              "Processing-in-Memory",
+              "CXL 3.0",
+              "PyTorch",
+              "Go",
+              "Web Development"
             ]
           }
         }
@@ -144,7 +246,7 @@
   }
 }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=16">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -154,11 +256,11 @@
   <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
   <header>
     <div class="container nav-container">
-      <a href="index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Publicações</span><span class="accent-char">.</span></a>
+      <a href="index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Artigos</span><span class="accent-char">.</span></a>
       <nav>
         <a href="index.html" id="nav-home" data-i18n="nav.home">Início</a>
         <a href="projetos.html" id="nav-projects" class="active" data-i18n="nav.projects">Projetos</a>
-        <a href="arquivo.html" id="nav-archive" data-i18n="nav.archive">Artigos</a>
+        <a href="arquivo.html" id="nav-archive" data-i18n="nav.archive">Publicações</a>
         <a href="sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
 
         <!-- Seletor de Idioma -->
@@ -250,6 +352,23 @@
           <div class="post-tags"><span class="tag">#cent</span><span class="tag">#cxl</span><span class="tag">#pim</span><span class="tag">#pytorch</span><span class="tag">#c++17</span><span class="tag">#llm</span></div>
           <div class="project-card-links"><a href="https://github.com/josedercysilva/cent-pim-runtime" target="_blank" rel="noopener noreferrer" class="project-link-pill primary">GitHub ↗</a><a href="pt/cent-runtime/" class="project-link-pill">Artigo →</a></div>
         </article>
+        <article class="project-detail-card" id="proj-rt-mobile-robot-control">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <span class="project-category-badge">Sistemas de Tempo Real &amp; Concorrência POSIX</span>
+            <span class="project-year">2026</span>
+          </div>
+          <div class="project-card-repo-row">
+            <a href="https://github.com/josedercysilva/rt-mobile-robot-control" target="_blank" rel="noopener noreferrer" class="project-repo-link">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/></svg>
+              <span>josedercysilva/rt-mobile-robot-control</span>
+            </a>
+          </div>
+          <h2 class="project-detail-title">Controle e Simulação em Tempo Real de Robô Móvel Diferencial (ISO C99 / PREEMPT_RT)</h2>
+          <p class="project-detail-desc">Simulação concorrente em malha fechada multi-taxa de um robô móvel com tração diferencial implementada em ISO C99 e POSIX Threads, combinando linearização por realimentação, modelo de referência, herança de prioridade (PTHREAD_PRIO_INHERIT), análise formal de escalonabilidade (RTA) e visualizador espacial 2D.</p>
+          <ul class="project-highlights"><li>Redução de ~193,3× no pior caso de jitter sob carga híbrida com Linux PREEMPT_RT + SCHED_FIFO (de 12,6004 ms no SCHED_OTHER para 0,0652 ms).</li><li>Arquitetura multi-taxa com 7 threads periódicas (10 ms a 50 ms) sem drift (clock_nanosleep + CLOCK_MONOTONIC), 6 canais IPC com PTHREAD_PRIO_INHERIT e estatística online O(1) via algoritmo de Welford.</li><li>Análise formal de tempo de resposta (RTA) comprovando escalonabilidade (pior resposta Rg = 0,3409 ms ≤ 50 ms) e visualizador espacial 2D interativo em Python/Tkinter.</li></ul>
+          <div class="post-tags"><span class="tag">#c99</span><span class="tag">#posix-threads</span><span class="tag">#preempt-rt</span><span class="tag">#real-time</span><span class="tag">#sched-fifo</span><span class="tag">#control-systems</span></div>
+          <div class="project-card-links"><a href="https://github.com/josedercysilva/rt-mobile-robot-control" target="_blank" rel="noopener noreferrer" class="project-link-pill primary">GitHub ↗</a></div>
+        </article>
     </div>
 
     <div class="archive-action-container" style="margin-top: 2.5rem;">
@@ -265,6 +384,6 @@
   </footer>
 
   <!-- Scripts -->
-  <script type="module" src="js/main.js?v=19"></script>
+  <script type="module" src="js/main.js?v=21"></script>
 </body>
 </html>
