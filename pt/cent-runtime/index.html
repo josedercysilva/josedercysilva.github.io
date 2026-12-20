@@ -88,7 +88,7 @@
   "codeRepository": "https://github.com/josedercysilva/cent-pim-runtime"
 }
   </script>
-  <link rel="stylesheet" href="../../css/style.css?v=16">
+  <link rel="stylesheet" href="../../css/style.css?v=20">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -98,10 +98,8 @@
   <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
   <header>
     <div class="container nav-container">
-      <a href="../../index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Artigos</span><span class="accent-char">.</span></a>
+      <a href="../../index.html" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Home</span><span class="accent-char">.</span></a>
       <nav>
-        <a href="../../index.html" id="nav-home" data-i18n="nav.home">Início</a>
-        <a href="../../projetos.html" id="nav-projects" data-i18n="nav.projects">Projetos</a>
         <a href="../../arquivo.html" id="nav-archive" data-i18n="nav.archive">Publicações</a>
         <a href="../../sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
 
@@ -141,15 +139,11 @@
     <article>
       <div style="margin-bottom: 2rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
-          <a href="../../index.html" id="post-back-link" data-i18n="post.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
-            ← Voltar para todos os artigos
+          <a href="../../arquivo.html" id="post-back-link" data-i18n="post.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
+            ← Voltar para publicações
           </a>
 
           <a href="../../en/cent-runtime/" id="post-translation-btn" class="tag" style="text-decoration: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;">🌐 Read this article in English →</a>
-        </div>
-
-        <div id="post-date" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-          19 de novembro de 2026
         </div>
 
         <h1 id="post-title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem;">
@@ -450,6 +444,6 @@ print(f"Economia de barramento: {telemetry['memory_traffic_saved_pct']:.2f}%")
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/verilog.min.js"></script>
-  <script type="module" src="../../js/main.js?v=21"></script>
+  <script type="module" src="../../js/main.js?v=26"></script>
 </body>
 </html>
