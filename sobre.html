@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sobre Mim | José Dercy (José Dercy Vieira da Silva Filho)</title>
-  <meta name="description" content="Perfil técnico, formação acadêmica na UFAM e projetos de engenharia de José Dercy Vieira da Silva Filho (José Dercy Silva).">
+  <meta name="description" content="José Dercy Silva (UFAM): trajetória e projetos em C/C++17, Kernel Linux PREEMPT_RT, Verilog/FPGA (MIPS), PIM/CXL (CENT) e desenvolvimento web.">
   <meta name="author" content="José Dercy Vieira da Silva Filho (José Dercy Silva)">
   <link rel="canonical" href="https://josedercysilva.github.io/sobre.html">
   <link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/sobre.html">
@@ -15,12 +15,12 @@
   <meta property="og:site_name" content="José Dercy">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Sobre Mim | José Dercy (José Dercy Vieira da Silva Filho)">
-  <meta property="og:description" content="Perfil técnico, formação acadêmica na UFAM e projetos de engenharia de José Dercy Vieira da Silva Filho (José Dercy Silva).">
+  <meta property="og:description" content="José Dercy Silva (UFAM): trajetória e projetos em C/C++17, Kernel Linux PREEMPT_RT, Verilog/FPGA (MIPS), PIM/CXL (CENT) e desenvolvimento web.">
   <meta property="og:url" content="https://josedercysilva.github.io/sobre.html">
   <meta property="og:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Sobre Mim | José Dercy (José Dercy Vieira da Silva Filho)">
-  <meta name="twitter:description" content="Perfil técnico, formação acadêmica na UFAM e projetos de engenharia de José Dercy Vieira da Silva Filho (José Dercy Silva).">
+  <meta name="twitter:description" content="José Dercy Silva (UFAM): trajetória e projetos em C/C++17, Kernel Linux PREEMPT_RT, Verilog/FPGA (MIPS), PIM/CXL (CENT) e desenvolvimento web.">
   <meta name="twitter:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
   <script type="application/ld+json">
   {
@@ -50,11 +50,26 @@
       "https://dev.to/josedercysilva",
       "https://news.ycombinator.com/user?id=josedercysilva",
       "https://lattes.cnpq.br/9814091576022006"
+    ],
+    "knowsAbout": [
+      "C",
+      "C++17",
+      "Linux Kernel",
+      "PREEMPT_RT",
+      "POSIX Threads",
+      "Verilog HDL",
+      "FPGA",
+      "MIPS Architecture",
+      "Processing-in-Memory",
+      "CXL 3.0",
+      "PyTorch",
+      "Go",
+      "Web Development"
     ]
   }
 }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=16">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -64,11 +79,11 @@
   <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
   <header>
     <div class="container nav-container">
-      <a href="index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Publicações</span><span class="accent-char">.</span></a>
+      <a href="index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Artigos</span><span class="accent-char">.</span></a>
       <nav>
         <a href="index.html" id="nav-home" data-i18n="nav.home">Início</a>
         <a href="projetos.html" id="nav-projects" data-i18n="nav.projects">Projetos</a>
-        <a href="arquivo.html" id="nav-archive" data-i18n="nav.archive">Artigos</a>
+        <a href="arquivo.html" id="nav-archive" data-i18n="nav.archive">Publicações</a>
         <a href="sobre.html" id="nav-about" class="active" data-i18n="nav.about">Sobre</a>
 
         <!-- Seletor de Idioma -->
@@ -117,26 +132,50 @@
           </a>
         </div>
 
-        <div id="about-date" data-i18n="about.date" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-          Perfil de Engenharia & Bio
-        </div>
+        <div class="about-hero">
+          <div class="about-hero-text">
+            <h1 id="about-title" data-i18n="about.title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem; font-weight: 700;">
+              Sobre Mim
+            </h1>
 
-        <h1 id="about-title" data-i18n="about.title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem; font-weight: 700;">
-          Sobre Mim
-        </h1>
+            <p id="about-desc" data-i18n="about.desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
+              Estudante de Engenharia na UFAM • Desenvolvimento Fullstack de ponta a ponta &amp; Sistemas de Baixo Nível
+            </p>
 
-        <p id="about-desc" data-i18n="about.desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
-          Estudante de Engenharia na UFAM • Desenvolvimento Fullstack de ponta a ponta &amp; Sistemas de Baixo Nível
-        </p>
+            <div class="social-links-row about-social-row">
+              <a href="https://github.com/josedercysilva" target="_blank" rel="me noopener noreferrer" class="social-circle-btn btn-github" aria-label="GitHub">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                </svg>
+              </a>
+              <a href="https://www.linkedin.com/in/josedercysilva" target="_blank" rel="me noopener noreferrer" class="social-circle-btn btn-linkedin" aria-label="LinkedIn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                </svg>
+              </a>
+              <a href="mailto:josedercysilva@gmail.com" class="social-circle-btn btn-email" aria-label="E-mail">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </a>
+            </div>
 
-        <div class="post-tags">
-          <span class="tag">#ufam</span>
-          <span class="tag">#engenharia</span>
-          <span class="tag">#baixo-nivel</span>
-          <span class="tag">#c</span>
-          <span class="tag">#kernel-linux</span>
-          <span class="tag">#fullstack</span>
-          <span class="tag">#pim</span>
+            <div class="post-tags">
+              <span class="tag">#ufam</span>
+              <span class="tag" data-i18n="about.tag.engineering">#engenharia</span>
+              <span class="tag" data-i18n="about.tag.lowLevel">#baixo-nivel</span>
+              <span class="tag">#c</span>
+              <span class="tag">#verilog</span>
+              <span class="tag" data-i18n="about.tag.linuxKernel">#kernel-linux</span>
+              <span class="tag">#fullstack</span>
+              <span class="tag">#pim</span>
+            </div>
+          </div>
+
+          <div class="about-hero-photo-col">
+            <img src="img/foto_josedercysilva.jpg?v=2" alt="Foto de José Dercy" class="about-photo" width="165" height="165" loading="eager">
+          </div>
         </div>
       </div>
 
@@ -157,26 +196,23 @@
 <h2>Projetos de Sistemas, Kernel &amp; Concorrência</h2>
 <ul>
 <li><strong>Kernel Linux Upstream &amp; PREEMPT_RT</strong> (<code>7.2.y</code> / <code>6.6 LTS</code>): Clonagem e compilação da árvore estável oficial mantida por Greg Kroah-Hartman, customização completa via <code>Kconfig</code> (mantendo suporte a Rust no kernel e metadados BTF, com remoção de símbolos DWARF redundantes), empacotamento nativo via <code>pacman-pkg</code> e validação de boot em bare-metal (<code>7.2.7-jdercy-greg+</code>). Inclui investigação prática de falhas de driver (<code>i915</code>) sob kernel de tempo real.</li>
-<li><strong>Simulação Concorrente em Tempo Real</strong> (C / POSIX Threads): Implementação de tarefas periódicas determinísticas em C usando temporização absoluta sem <em>drift</em> (<code>clock_nanosleep</code> com <code>CLOCK_MONOTONIC</code>), mitigação de inversão de prioridade com <code>PTHREAD_PRIO_INHERIT</code> e código escrito em conformidade com diretrizes de sistemas críticos (<code>MISRA C</code> e <code>BARR-C</code>).</li>
-<li><strong>Runtime Processing-in-Memory — <code>cent_runtime</code></strong> (C++17 / C ABI / PyTorch): Hardware dispatcher em C++17 com C ABI estável (<code>libcent_runtime.so</code>) e camada Python/PyTorch para a arquitetura Near-Bank PIM CENT (ASPLOS 2025, GDDR6-AiM via CXL 3.0), traduzindo projeções lineares (<code>GEMV</code>) do Llama-2 7B em pacotes binários de 14 bytes na SRAM de 2 MB, com redução de 99,95%–99,97% no tráfego externo de barramento e integração direta com o simulador de ciclos Ramulator 2.0 (<code>aim_simulator</code>). (<a href="/pt/cent-runtime/">artigo técnico</a> · <a href="https://github.com/josedercysilva/cent-pim-runtime" rel="noopener noreferrer" target="_blank">repositório</a>)</li>
-<li><strong>Processamento Paralelo de Imagens</strong> (Go / Concorrência): Aplicação concorrente para filtros de imagem (<em>Box Blur</em> e <em>Escala de Cinza</em>) usando <em>goroutines</em> e particionamento matricial, com suíte de benchmarks comparando <em>speedup</em> real, saturação de CPU e custo de <em>context switch</em> frente à Lei de Amdahl.</li>
+<li><strong>Controle &amp; Simulação Concorrente em Tempo Real</strong> (ISO C99 / POSIX Threads / <code>PREEMPT_RT</code>): Malha fechada multi-taxa de um robô móvel diferencial distribuída em 7 threads periódicas (<code>10 ms</code> a <code>50 ms</code>) sem <em>drift</em> (<code>clock_nanosleep</code> com <code>CLOCK_MONOTONIC</code>), 6 canais IPC com <code>PTHREAD_PRIO_INHERIT</code>, análise formal de escalonabilidade (RTA) e visualizador 2D — reduzindo o pior <em>jitter</em> sob carga em ~193,3× sob <code>PREEMPT_RT + SCHED_FIFO</code> (<code>0,0652 ms</code>). <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/rt-mobile-robot-control" rel="noopener noreferrer" target="_blank">GitHub ↗</a><a class="project-link-pill" href="/projetos.html#proj-rt-mobile-robot-control">Detalhes →</a></span></li>
+<li><strong>Runtime Processing-in-Memory — <code>cent_runtime</code></strong> (C++17 / C ABI / PyTorch): Hardware dispatcher em C++17 com C ABI estável (<code>libcent_runtime.so</code>) e ponte zero-copy para PyTorch voltado à arquitetura Near-Bank PIM CENT (ASPLOS 2025, GDDR6-AiM via CXL 3.0), traduzindo projeções <code>GEMV</code> do Llama-2 7B em pacotes binários de 14 bytes na SRAM de 2 MB (99,95%–99,97% menos tráfego externo) com integração ao Ramulator 2.0. <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/cent-pim-runtime" rel="noopener noreferrer" target="_blank">GitHub ↗</a><a class="project-link-pill" href="/pt/cent-runtime/">Artigo Técnico →</a></span></li>
+<li><strong>Processamento Paralelo de Imagens</strong> (Go / Concorrência): Aplicação concorrente para filtros de imagem (<em>Box Blur</em> e <em>Escala de Cinza</em>) usando <em>goroutines</em> e particionamento matricial, com suíte de benchmarks comparando <em>speedup</em> real, saturação de CPU e custo de <em>context switch</em> frente à Lei de Amdahl. <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/go-concurrent-image-filters" rel="noopener noreferrer" target="_blank">GitHub ↗</a></span></li>
 </ul>
 <hr/>
 <h2>Hardware, Arquitetura &amp; Algoritmos em Baixo Nível</h2>
 <ul>
-<li><strong>Processador MIPS 32-bits Pipeline de 5 Estágios &amp; Monociclo</strong> (Verilog HDL / FPGA): Projeto em Verilog parametrizado comparando três microarquiteturas no mesmo silício — Monociclo (45,31 MHz), Pipeline sem controle de hazards (64,34 MHz) e Pipeline completo de 5 estágios (<code>IF/ID/EX/MEM/WB</code>, 58,25 MHz, 1,29× de ganho em Fmax sobre o Monociclo) com <em>Forwarding Unit</em>, <em>Hazard Detection Unit</em> (<em>Load-Use stall</em>) e <em>flushes</em> síncronos. Validado com 14 testbenches RTL, verificação formal SVA (Yosys/MiniSat), cargas de ordenação e recursão dupla (<code>fib(7)</code>), além de prototipação física em SoC MMIO (71 pinos) na placa Terasic DE10-Lite (FPGA Intel MAX 10) e simulador visual ciclo a ciclo. (<a href="/pt/mips-pipeline-verilog/">artigo técnico</a> · <a href="/posts/mips-pipeline-verilog/simulador/simulador_de10_lite.html">simulador</a> · <a href="https://github.com/josedercysilva/mips-cpu-verilog" rel="noopener noreferrer" target="_blank">repositório</a>)</li>
-<li><strong>CPU 8-bits SAP-1 &amp; Sistemas Digitais</strong> (Verilog HDL / FPGA): Implementação em Verilog sintetizável de uma CPU 8-bits baseada na arquitetura SAP-1 (barramento W-bus, PC, MAR, IR, ALU e sequenciador de microinstruções) e de uma máquina de estados síncrona em hardware, com simulação no Icarus Verilog / GTKWave e síntese via Yosys / Quartus. Complementado pela formação ChampionCHIP (133h+ em microeletrônica e arquitetura RISC-V).</li>
-<li><strong>Validador Sintático O(1)</strong> (C): Motor modular em C puro para verificação de delimitadores balanceados (<code>()</code>, <code>[]</code>, <code>{}</code>, <code>$?</code>), utilizando tabela de busca direta indexada em ASCII (256 bytes) e pilha dinâmica dimensionada pela entrada para evitar <em>buffer overflow</em>.</li>
-<li><strong>Árvore AVL Balanceada</strong> (ANSI C89): Implementação de árvore binária de busca auto-balanceada (rotações LL, RR, LR, RL) escrita em ANSI C89 estrito, com <code>Makefile</code> e documentação Doxygen.</li>
-<li><strong>Árvore B &amp; Alocação Contígua de Memória</strong> (C): Experimentos de estruturação e alocação contígua em C com <em>Arena Allocator</em> customizado e movimentação eficiente de blocos via <code>memmove</code>.</li>
-<li><strong>Algoritmos em Grafos &amp; Simulador de Filas M/M/m</strong> (C++17): Biblioteca modular de grafos em C++17 (BFS, DFS, Dijkstra) com semântica de movimento (<code>std::move</code>), além de simulador de eventos discretos em C++/CMake para análise estocástica de filas markovianas.</li>
+<li><strong>Processador MIPS 32-bits Pipeline de 5 Estágios &amp; Monociclo</strong> (Verilog HDL / FPGA): Projeto parametrizado comparando Monociclo (45,31 MHz), Pipeline sem controle de hazards e Pipeline completo (<code>IF/ID/EX/MEM/WB</code>, 58,25 MHz, 1,29× em Fmax) com <em>Forwarding</em>, <em>Hazard Detection</em> e <em>flushes</em> síncronos — validado com 14 testbenches RTL, prova formal SVA (Yosys/MiniSat), SoC MMIO na placa Terasic DE10-Lite (FPGA Intel MAX 10) e simulador web ciclo a ciclo. <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/mips-cpu-verilog" rel="noopener noreferrer" target="_blank">GitHub ↗</a><a class="project-link-pill" href="/pt/mips-pipeline-verilog/">Artigo Técnico →</a><a class="project-link-pill" href="/posts/mips-pipeline-verilog/simulador/simulador_de10_lite.html">Simulador →</a><a class="project-link-pill" href="/pt/mips-pipeline-verilog/video/de10-lite-sort/">Vídeo →</a></span></li>
+<li><strong>CPU 8-bits SAP-1 &amp; Sistemas Digitais</strong> (Verilog HDL / FPGA): Implementação em Verilog sintetizável de uma CPU 8-bits SAP-1 (barramento W-bus, PC, MAR, IR, ALU, sequenciador de microinstruções e mini-compilador) e de uma FSM síncrona de Blackjack na FPGA DE10-Lite, simuladas no Icarus Verilog / GTKWave e sintetizadas no Quartus Prime. Complementado pela formação ChampionCHIP (133h+ em microeletrônica e RISC-V). <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/core-8bits" rel="noopener noreferrer" target="_blank">GitHub (SAP-1) ↗</a><a class="project-link-pill" href="https://github.com/josedercysilva/fpga-blackjack-fsm" rel="noopener noreferrer" target="_blank">GitHub (Blackjack FSM) ↗</a></span></li>
+<li><strong>Validador Sintático O(1)</strong> (C): Motor modular em C puro para verificação de delimitadores balanceados (<code>()</code>, <code>[]</code>, <code>{}</code>, <code>$?</code>), utilizando tabela de busca direta indexada em ASCII (256 bytes) e pilha dinâmica dimensionada pela entrada para evitar <em>buffer overflow</em>. <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/c-lexical-validator" rel="noopener noreferrer" target="_blank">GitHub ↗</a></span></li>
+<li><strong>Árvore AVL Balanceada</strong> (ANSI C89): Implementação de árvore binária de busca auto-balanceada (rotações LL, RR, LR, RL) escrita em ANSI C89 estrito, com <code>Makefile</code> e documentação Doxygen. <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/arvore-avl" rel="noopener noreferrer" target="_blank">GitHub ↗</a></span></li>
+<li><strong>Algoritmos em Grafos &amp; Interpretador de Matrizes</strong> (C++17 / C): Repositório modular reunindo uma biblioteca de grafos direcionados e ponderados em C++17 (<code>Graph</code>, <code>Vertex</code>, <code>Edge</code> com listas de adjacência, <code>BFS</code>, <code>DFS</code>, <code>Dijkstra</code> com reconstrução de rota e carregador de arquivos <code>.edges</code> sem dependências externas) e um interpretador interativo de matrizes em C com <em>parser</em> de comandos, tabela de símbolos, alocação linear contígua e coleta de lixo via <code>tgc</code>. <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/applied-algorithms-and-structures" rel="noopener noreferrer" target="_blank">GitHub ↗</a></span></li>
 </ul>
 <hr/>
-<h2>Software, Web &amp; Dados</h2>
+<h2>Desenvolvimento Web</h2>
 <ul>
-<li><strong>Sistema de Roteamento Urbano</strong> (Java / Clean Architecture): Modelagem de sistema de roteamento aplicando Domain-Driven Design (DDD), com separação entre entidades de domínio (<code>RoadNetwork</code>, <code>RoadSegment</code>, <code>Intersection</code>), contratos de interface e <em>Value Objects</em>.</li>
-<li><strong>Portfólio &amp; Publicações</strong> (josedercysilva.github.io): Este site, desenvolvido sem frameworks pesados em HTML5, CSS3 e JavaScript modular, com sistema de internacionalização (<code>PT</code>/<code>EN</code>), alternância de tema e renderização dinâmica de artigos em Markdown.</li>
-<li><strong>Desenvolvimento Fullstack &amp; Dados:</strong> Construção de APIs RESTful e modelagem de bancos relacionais com PostgreSQL, TypeScript, Java e Python, além de scripts de automação em Bash e Python.</li>
+<li><strong>Portfólio &amp; Plataforma de Publicações (<a href="/"><code>josedercysilva.github.io</code></a>)</strong> (HTML5 / CSS3 / JavaScript ES Modules / Python): Este site, construído sem frameworks pesados com arquitetura modular em JavaScript puro, pré-renderizador estático em Python (<code>scripts/build.py</code>), internacionalização (<code>PT</code>/<code>EN</code>), alternância de tema claro/escuro, renderização de artigos em Markdown e SEO/GEO estruturado (<code>JSON-LD</code>, <code>sitemap.xml</code>, RSS e <code>llms.txt</code>). <span class="about-item-links"><a class="project-link-pill primary" href="https://github.com/josedercysilva/josedercysilva.github.io" rel="noopener noreferrer" target="_blank">GitHub ↗</a></span></li>
 </ul>
 <hr/>
 <h2>Stack &amp; Contato</h2>
@@ -186,14 +222,13 @@
 <li><strong>Ferramentas:</strong> GCC/Clang, GNU Binutils, Make, CMake, Git (<code>git bisect</code>, Conventional Commits), PostgreSQL, Linux (<code>Manjaro</code> / <code>Fedora</code>).</li>
 </ul>
 <p>Links diretos para código, trajetória profissional e contato:</p>
-<ul>
-<li><strong>GitHub:</strong> <a href="https://github.com/josedercysilva" rel="me noopener noreferrer" target="_blank">github.com/josedercysilva</a></li>
-<li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/josedercysilva" rel="me noopener noreferrer" target="_blank">linkedin.com/in/josedercysilva</a></li>
-<li><strong>TabNews:</strong> <a href="https://www.tabnews.com.br/josedercysilva" rel="me noopener noreferrer" target="_blank">tabnews.com.br/josedercysilva</a></li>
-<li><strong>DEV Community:</strong> <a href="https://dev.to/josedercysilva" rel="me noopener noreferrer" target="_blank">dev.to/josedercysilva</a></li>
-<li><strong>Currículo Lattes:</strong> <a href="https://lattes.cnpq.br/9814091576022006" rel="me noopener noreferrer" target="_blank">lattes.cnpq.br/9814091576022006</a></li>
-<li><strong>E-mail:</strong> <a href="mailto:josedercysilva@gmail.com">josedercysilva@gmail.com</a></li>
-</ul>
+<div class="about-contact-links">
+<a class="contact-pill" href="https://github.com/josedercysilva" rel="me noopener noreferrer" target="_blank" title="github.com/josedercysilva"><span aria-hidden="true" class="contact-pill-icon icon-github"><svg fill="currentColor" height="13" viewbox="0 0 24 24" width="13"><path clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" fill-rule="evenodd"></path></svg></span><span>GitHub</span></a>
+<a class="contact-pill" href="https://www.linkedin.com/in/josedercysilva" rel="me noopener noreferrer" target="_blank" title="linkedin.com/in/josedercysilva"><span aria-hidden="true" class="contact-pill-icon icon-linkedin"><svg fill="currentColor" height="12" viewbox="0 0 24 24" width="12"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path></svg></span><span>LinkedIn</span></a>
+<a class="contact-pill" href="https://www.tabnews.com.br/josedercysilva" rel="me noopener noreferrer" target="_blank" title="tabnews.com.br/josedercysilva"><span aria-hidden="true" class="contact-pill-icon icon-tabnews"><svg fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" viewbox="0 0 24 24" width="13"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></span><span>TabNews</span></a>
+<a class="contact-pill" href="https://dev.to/josedercysilva" rel="me noopener noreferrer" target="_blank" title="dev.to/josedercysilva"><span aria-hidden="true" class="contact-pill-icon icon-dev"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><text font-family="Inter, Arial, sans-serif" font-size="9.5" font-weight="800" letter-spacing="-0.4" text-anchor="middle" x="12" y="15.5">DEV</text></svg></span><span>DEV Community</span></a>
+<a class="contact-pill" href="mailto:josedercysilva@gmail.com" title="josedercysilva@gmail.com"><span aria-hidden="true" class="contact-pill-icon icon-email"><svg fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" viewbox="0 0 24 24" width="13"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></span><span>E-mail</span></a>
+</div>
 
       </div>
     </article>
@@ -208,6 +243,6 @@
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
-  <script type="module" src="js/main.js?v=19"></script>
+  <script type="module" src="js/main.js?v=21"></script>
 </body>
 </html>
