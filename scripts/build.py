@@ -16,8 +16,8 @@ from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://josedercysilva.github.io"
-CSS_VER = "13"
-JS_VER = "19"
+CSS_VER = "16"
+JS_VER = "21"
 
 AUTHOR_NAME = "José Dercy"
 AUTHOR_FULL = "José Dercy Vieira da Silva Filho"
@@ -29,6 +29,22 @@ SAME_AS = [
     "https://dev.to/josedercysilva",
     "https://news.ycombinator.com/user?id=josedercysilva",
     "https://lattes.cnpq.br/9814091576022006",
+]
+
+KNOWS_ABOUT = [
+    "C",
+    "C++17",
+    "Linux Kernel",
+    "PREEMPT_RT",
+    "POSIX Threads",
+    "Verilog HDL",
+    "FPGA",
+    "MIPS Architecture",
+    "Processing-in-Memory",
+    "CXL 3.0",
+    "PyTorch",
+    "Go",
+    "Web Development",
 ]
 
 
@@ -337,6 +353,7 @@ def person_jsonld_obj() -> dict:
             "name": "Universidade Federal do Amazonas (UFAM)",
         },
         "sameAs": SAME_AS,
+        "knowsAbout": KNOWS_ABOUT,
     }
 
 
@@ -448,11 +465,11 @@ def build_article_page(post: dict, lang: str) -> tuple[str, list[dict]]:
     alt_url_rel = f"../../{other_lang}/{slug}/"
     og_image_abs = f"{SITE_URL}/{post.get('ogImage', 'img/foto_josedercysilva.jpg')}"
 
-    nav_brand = "Publicações" if lang == "pt" else "Publications"
+    nav_brand = "Artigos" if lang == "pt" else "Articles"
     nav_home = "Início" if lang == "pt" else "Home"
     nav_projects = "Projetos" if lang == "pt" else "Projects"
     nav_about = "Sobre" if lang == "pt" else "About"
-    nav_archive = "Artigos" if lang == "pt" else "Articles"
+    nav_archive = "Publicações" if lang == "pt" else "Publications"
     projects_href = "../../projetos.html" if lang == "pt" else "../../en/projects/"
     about_href = "../../sobre.html" if lang == "pt" else "../../en/about/"
     back_text = "← Voltar para todos os artigos" if lang == "pt" else "← Back to all articles"
@@ -769,27 +786,28 @@ def build_about_page(lang: str) -> str:
         else f"About Me | {AUTHOR_NAME} ({AUTHOR_FULL})"
     )
     desc = (
-        f"Perfil técnico, formação acadêmica na UFAM e projetos de engenharia de {AUTHOR_FULL} (José Dercy Silva)."
+        "José Dercy Silva (UFAM): trajetória e projetos em C/C++17, Kernel Linux PREEMPT_RT, Verilog/FPGA (MIPS), PIM/CXL (CENT) e desenvolvimento web."
         if is_pt
-        else f"Engineering profile, UFAM Computer Engineering background, and systems/fullstack projects by {AUTHOR_FULL} (José Dercy Silva)."
+        else "José Dercy Silva (UFAM): background and projects in C/C++17, Linux PREEMPT_RT, Verilog/FPGA (MIPS), Processing-in-Memory (CENT/CXL), and web."
     )
 
-    nav_brand = "Publicações" if is_pt else "Publications"
+    nav_brand = "Artigos" if is_pt else "Articles"
     nav_home = "Início" if is_pt else "Home"
     nav_projects = "Projetos" if is_pt else "Projects"
     nav_about = "Sobre" if is_pt else "About"
-    nav_archive = "Artigos" if is_pt else "Articles"
+    nav_archive = "Publicações" if is_pt else "Publications"
     projects_href = "projetos.html" if is_pt else "../../en/projects/"
     about_href = "sobre.html" if is_pt else "./"
     back_text = "← Voltar para a página inicial" if is_pt else "← Back to home page"
     trans_text = "🌐 Read this page in English →" if is_pt else "🌐 Leia esta página em Português →"
-    date_label = "Perfil de Engenharia & Bio" if is_pt else "Engineering Profile & Bio"
     h1_text = "Sobre Mim" if is_pt else "About Me"
     subtitle = (
         "Estudante de Engenharia na UFAM • Desenvolvimento Fullstack de ponta a ponta & Sistemas de Baixo Nível"
         if is_pt
         else "Engineering Student at UFAM • End-to-End Fullstack Development & Low-Level Systems"
     )
+    photo_alt = "Foto de José Dercy" if is_pt else "Photo of José Dercy"
+    email_label = "E-mail" if is_pt else "Email"
     footer_text = (
         "José Dercy • Construído com foco em simplicidade e conteúdo técnico."
         if is_pt
@@ -884,26 +902,50 @@ def build_about_page(lang: str) -> str:
           </a>
         </div>
 
-        <div id="about-date" data-i18n="about.date" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-          {date_label}
-        </div>
+        <div class="about-hero">
+          <div class="about-hero-text">
+            <h1 id="about-title" data-i18n="about.title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem; font-weight: 700;">
+              {h1_text}
+            </h1>
 
-        <h1 id="about-title" data-i18n="about.title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem; font-weight: 700;">
-          {h1_text}
-        </h1>
+            <p id="about-desc" data-i18n="about.desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
+              {html.escape(subtitle)}
+            </p>
 
-        <p id="about-desc" data-i18n="about.desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
-          {html.escape(subtitle)}
-        </p>
+            <div class="social-links-row about-social-row">
+              <a href="https://github.com/josedercysilva" target="_blank" rel="me noopener noreferrer" class="social-circle-btn btn-github" aria-label="GitHub">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                </svg>
+              </a>
+              <a href="https://www.linkedin.com/in/josedercysilva" target="_blank" rel="me noopener noreferrer" class="social-circle-btn btn-linkedin" aria-label="LinkedIn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                </svg>
+              </a>
+              <a href="mailto:josedercysilva@gmail.com" class="social-circle-btn btn-email" aria-label="{email_label}">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </a>
+            </div>
 
-        <div class="post-tags">
-          <span class="tag">#ufam</span>
-          <span class="tag">#engenharia</span>
-          <span class="tag">#baixo-nivel</span>
-          <span class="tag">#c</span>
-          <span class="tag">#kernel-linux</span>
-          <span class="tag">#fullstack</span>
-          <span class="tag">#pim</span>
+            <div class="post-tags">
+              <span class="tag">#ufam</span>
+              <span class="tag" data-i18n="about.tag.engineering">{'#engenharia' if is_pt else '#engineering'}</span>
+              <span class="tag" data-i18n="about.tag.lowLevel">{'#baixo-nivel' if is_pt else '#low-level'}</span>
+              <span class="tag">#c</span>
+              <span class="tag">#verilog</span>
+              <span class="tag" data-i18n="about.tag.linuxKernel">{'#kernel-linux' if is_pt else '#linux-kernel'}</span>
+              <span class="tag">#fullstack</span>
+              <span class="tag">#pim</span>
+            </div>
+          </div>
+
+          <div class="about-hero-photo-col">
+            <img src="{root_prefix}img/foto_josedercysilva.jpg?v=2" alt="{photo_alt}" class="about-photo" width="165" height="165" loading="eager">
+          </div>
         </div>
       </div>
 
@@ -945,15 +987,15 @@ def build_projects_page(projects: list[dict], lang: str) -> str:
         else f"Projects | {AUTHOR_NAME} ({AUTHOR_FULL})"
     )
     desc = (
-        "Projetos open-source e implementações técnicas de José Dercy: processador MIPS 32-bits em Verilog HDL na FPGA DE10-Lite, runtime C++17 e PyTorch para arquitetura CENT (PIM sobre CXL 3.0) e sistemas de baixo nível."
+        "Projetos open-source de José Dercy: processador MIPS em Verilog/FPGA (DE10-Lite), runtime C++17/PyTorch para CENT (PIM/CXL) e tempo real em C99/PREEMPT_RT."
         if is_pt
-        else "Open-source projects and technical implementations by José Dercy: 32-bit pipelined MIPS processor in Verilog HDL on DE10-Lite FPGA, C++17 runtime and PyTorch bridge for CENT (PIM over CXL 3.0), and low-level systems."
+        else "Open-source projects by José Dercy: pipelined MIPS CPU in Verilog/FPGA (DE10-Lite), C++17/PyTorch CENT PIM/CXL runtime, and C99/PREEMPT_RT real-time control."
     )
 
-    nav_brand = "Publicações" if is_pt else "Publications"
+    nav_brand = "Artigos" if is_pt else "Articles"
     nav_home = "Início" if is_pt else "Home"
     nav_projects = "Projetos" if is_pt else "Projects"
-    nav_archive = "Artigos" if is_pt else "Articles"
+    nav_archive = "Publicações" if is_pt else "Publications"
     nav_about = "Sobre" if is_pt else "About"
     projects_href = "projetos.html" if is_pt else "./"
     about_href = "sobre.html" if is_pt else "../../en/about/"
@@ -1344,12 +1386,24 @@ def update_post_html(posts: list[dict]) -> None:
     post_path.write_text(src, encoding="utf-8")
 
 
+def _source_lastmod(*paths: Path, fallback: str) -> str:
+    dates = [fallback]
+    for p in paths:
+        if p.exists():
+            dates.append(datetime.fromtimestamp(p.stat().st_mtime).strftime("%Y-%m-%d"))
+    return max(dates)
+
+
 def write_sitemap(posts: list[dict], projects: list[dict] | None = None) -> None:
     latest_date = max(p["pubDate"] for p in posts) if posts else "2026-12-13"
+    about_pt_date = _source_lastmod(ROOT / "posts" / "sobre" / "pt.md", fallback=latest_date)
+    about_en_date = _source_lastmod(ROOT / "posts" / "sobre" / "en.md", fallback=latest_date)
+    projects_date = _source_lastmod(ROOT / "posts" / "projects.json", fallback=latest_date)
+    home_date = max(latest_date, projects_date)
     urls = [
         f"""  <url>
     <loc>{SITE_URL}/</loc>
-    <lastmod>{latest_date}</lastmod>
+    <lastmod>{home_date}</lastmod>
     <priority>1.0</priority>
   </url>""",
         f"""  <url>
@@ -1357,7 +1411,7 @@ def write_sitemap(posts: list[dict], projects: list[dict] | None = None) -> None
     <xhtml:link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/sobre.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}/en/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/about/"/>
-    <lastmod>{latest_date}</lastmod>
+    <lastmod>{about_pt_date}</lastmod>
     <priority>0.8</priority>
   </url>""",
         f"""  <url>
@@ -1365,7 +1419,7 @@ def write_sitemap(posts: list[dict], projects: list[dict] | None = None) -> None
     <xhtml:link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/sobre.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}/en/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/about/"/>
-    <lastmod>{latest_date}</lastmod>
+    <lastmod>{about_en_date}</lastmod>
     <priority>0.8</priority>
   </url>""",
         f"""  <url>
@@ -1373,7 +1427,7 @@ def write_sitemap(posts: list[dict], projects: list[dict] | None = None) -> None
     <xhtml:link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/projetos.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}/en/projects/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/projects/"/>
-    <lastmod>{latest_date}</lastmod>
+    <lastmod>{projects_date}</lastmod>
     <priority>0.9</priority>
   </url>""",
         f"""  <url>
@@ -1381,7 +1435,7 @@ def write_sitemap(posts: list[dict], projects: list[dict] | None = None) -> None
     <xhtml:link rel="alternate" hreflang="pt-BR" href="{SITE_URL}/projetos.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}/en/projects/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/en/projects/"/>
-    <lastmod>{latest_date}</lastmod>
+    <lastmod>{projects_date}</lastmod>
     <priority>0.9</priority>
   </url>""",
         f"""  <url>

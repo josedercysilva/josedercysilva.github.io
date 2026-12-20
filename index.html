@@ -46,6 +46,21 @@
         "https://dev.to/josedercysilva",
         "https://news.ycombinator.com/user?id=josedercysilva",
         "https://lattes.cnpq.br/9814091576022006"
+      ],
+      "knowsAbout": [
+        "C",
+        "C++17",
+        "Linux Kernel",
+        "PREEMPT_RT",
+        "POSIX Threads",
+        "Verilog HDL",
+        "FPGA",
+        "MIPS Architecture",
+        "Processing-in-Memory",
+        "CXL 3.0",
+        "PyTorch",
+        "Go",
+        "Web Development"
       ]
     },
     {
@@ -64,7 +79,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=16">
   <!-- Fonte Inter e Fira Code para estética de engenharia moderna -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,11 +90,11 @@
   <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
   <header>
     <div class="container nav-container">
-      <a href="index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Publicações</span><span class="accent-char">.</span></a>
+      <a href="index.html#publicacoes" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Artigos</span><span class="accent-char">.</span></a>
       <nav>
         <a href="index.html" id="nav-home" data-i18n="nav.home">Início</a>
         <a href="projetos.html" id="nav-projects" data-i18n="nav.projects">Projetos</a>
-        <a href="arquivo.html" id="nav-archive" data-i18n="nav.archive">Artigos</a>
+        <a href="arquivo.html" id="nav-archive" data-i18n="nav.archive">Publicações</a>
         <a href="sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
 
         <!-- Seletor de Idioma -->
@@ -181,7 +196,7 @@
           <span class="showcase-icon-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></span>
           <div>
             <h3 class="showcase-box-title" data-i18n="section.projects">Projetos no GitHub</h3>
-            <div id="section-projects-subtitle" class="showcase-box-subtitle">Principais repositórios em destaque (2)</div>
+            <div id="section-projects-subtitle" class="showcase-box-subtitle">Principais repositórios em destaque (3)</div>
           </div>
         </div>
         <a href="projetos.html" id="projects-cta-btn" class="showcase-see-all">Ver todos →</a>
@@ -206,6 +221,16 @@
           <div class="gp-card-meta">
             <span>GitHub ↗</span>
             <span class="gp-lang"><span class="gp-lang-dot" style="background: #f34b7d;"></span>C++</span>
+          </div>
+        </a>
+        <a href="https://github.com/josedercysilva/rt-mobile-robot-control" target="_blank" rel="noopener noreferrer" class="gitprofile-project-card">
+          <div>
+            <div class="gp-card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span>rt-mobile-robot-control</span></div>
+            <p class="gp-card-desc">Simulação concorrente multi-taxa (7 threads POSIX, SCHED_FIFO e Linux PREEMPT_RT) de robô móvel diferencial em ISO C99 com análise RTA e visualizador 2D.</p>
+          </div>
+          <div class="gp-card-meta">
+            <span>GitHub ↗</span>
+            <span class="gp-lang"><span class="gp-lang-dot" style="background: #a8b9cc;"></span>C</span>
           </div>
         </a>
       </div>
@@ -245,7 +270,7 @@
     <!-- Seção de Artigos e Publicações -->
     <section id="publicacoes" style="margin-top: 2.75rem; scroll-margin-top: 2rem;">
       <div class="section-header">
-        <h3 class="section-title" data-i18n="section.recent">Publicações</h3>
+        <h3 class="section-title" data-i18n="section.recent">Artigos</h3>
         <span id="section-recent-counter" class="section-counter">Exibindo 2 de 2 artigos</span>
       </div>
 
@@ -281,6 +306,6 @@
 
   <!-- Scripts: marked para renderização de Markdown + módulo principal em Vanilla JS -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script type="module" src="js/main.js?v=19"></script>
+  <script type="module" src="js/main.js?v=21"></script>
 </body>
 </html>
