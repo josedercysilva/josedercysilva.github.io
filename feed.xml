@@ -7,6 +7,28 @@
     <description>Relatórios técnicos de sistemas de baixo nível, C/C++17, Kernel Linux, arquitetura de hardware (Verilog/FPGA) e engenharia fullstack por José Dercy Silva (José Dercy).</description>
     <language>pt-BR</language>
     <item>
+      <title>O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM</title>
+      <link>https://josedercysilva.github.io/pt/processing-in-memory-pim/</link>
+      <guid isPermaLink="true">https://josedercysilva.github.io/pt/processing-in-memory-pim/</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Por que não faz sentido colocar uma CPU na DRAM, como o PIM ataca o Memory Wall, os níveis PUM, Near-Bank PIM e PNM e a divisão híbrida na inferência de LLMs.</description>
+      <category>pim</category>
+      <category>hardware</category>
+      <category>architecture</category>
+      <category>ai</category>
+    </item>
+    <item>
+      <title>What Is Processing-in-Memory (PIM)? Why It Is Not Putting a CPU Inside RAM</title>
+      <link>https://josedercysilva.github.io/en/processing-in-memory-pim/</link>
+      <guid isPermaLink="true">https://josedercysilva.github.io/en/processing-in-memory-pim/</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Why putting a full CPU inside DRAM hits physical limits, how PIM addresses the Memory Wall, the PUM / Near-Bank PIM / PNM levels, and hybrid CPU/PIM execution for LLM inference.</description>
+      <category>pim</category>
+      <category>hardware</category>
+      <category>architecture</category>
+      <category>ai</category>
+    </item>
+    <item>
       <title>O que é CXL (Compute Express Link)? Como funciona em cima do PCIe e o que muda com o CXL 3.0</title>
       <link>https://josedercysilva.github.io/pt/cxl-compute-express-link/</link>
       <guid isPermaLink="true">https://josedercysilva.github.io/pt/cxl-compute-express-link/</guid>

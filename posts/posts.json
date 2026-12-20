@@ -51,5 +51,22 @@
       "description": "Technical overview of cache coherence (CXL.cache/CXL.mem), Type 1–3 devices, memory pooling, and how CXL 3.0 enables GPU-free LLM inference.",
       "file": "posts/cxl-compute-express-link/en.md"
     }
+  },
+  {
+    "slug": "processing-in-memory-pim",
+    "kind": "note",
+    "pubDate": "2026-12-19",
+    "tags": ["pim", "hardware", "architecture", "ai"],
+    "ogImage": "img/foto_josedercysilva.jpg",
+    "pt": {
+      "title": "O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM",
+      "description": "Por que não faz sentido colocar uma CPU na DRAM, como o PIM ataca o Memory Wall, os níveis PUM, Near-Bank PIM e PNM e a divisão híbrida na inferência de LLMs.",
+      "file": "posts/processing-in-memory-pim/pt.md"
+    },
+    "en": {
+      "title": "What Is Processing-in-Memory (PIM)? Why It Is Not Putting a CPU Inside RAM",
+      "description": "Why putting a full CPU inside DRAM hits physical limits, how PIM addresses the Memory Wall, the PUM / Near-Bank PIM / PNM levels, and hybrid CPU/PIM execution for LLM inference.",
+      "file": "posts/processing-in-memory-pim/en.md"
+    }
   }
 ]

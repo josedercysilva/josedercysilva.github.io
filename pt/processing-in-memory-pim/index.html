@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM | José Dercy</title>
+  <meta name="description" content="Por que não faz sentido colocar uma CPU na DRAM, como o PIM ataca o Memory Wall, os níveis PUM, Near-Bank PIM e PNM e a divisão híbrida na inferência de LLMs.">
+  <meta name="author" content="José Dercy Silva (José Dercy)">
+  <meta name="keywords" content="pim, hardware, architecture, ai">
+  <link rel="canonical" href="https://josedercysilva.github.io/pt/processing-in-memory-pim/">
+  <link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/processing-in-memory-pim/">
+  <link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/processing-in-memory-pim/">
+  <link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/processing-in-memory-pim/">
+  <link rel="alternate" type="application/rss+xml" title="José Dercy RSS Feed" href="https://josedercysilva.github.io/feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="José Dercy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM">
+  <meta property="og:description" content="Por que não faz sentido colocar uma CPU na DRAM, como o PIM ataca o Memory Wall, os níveis PUM, Near-Bank PIM e PNM e a divisão híbrida na inferência de LLMs.">
+  <meta property="og:url" content="https://josedercysilva.github.io/pt/processing-in-memory-pim/">
+  <meta property="og:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
+  <meta property="article:published_time" content="2026-12-19">
+  <meta property="article:author" content="José Dercy Silva">
+  <meta property="article:tag" content="pim">
+  <meta property="article:tag" content="hardware">
+  <meta property="article:tag" content="architecture">
+  <meta property="article:tag" content="ai">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM">
+  <meta name="twitter:description" content="Por que não faz sentido colocar uma CPU na DRAM, como o PIM ataca o Memory Wall, os níveis PUM, Near-Bank PIM e PNM e a divisão híbrida na inferência de LLMs.">
+  <meta name="twitter:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM",
+  "description": "Por que não faz sentido colocar uma CPU na DRAM, como o PIM ataca o Memory Wall, os níveis PUM, Near-Bank PIM e PNM e a divisão híbrida na inferência de LLMs.",
+  "inLanguage": "pt-BR",
+  "datePublished": "2026-12-19",
+  "dateModified": "2026-12-19",
+  "url": "https://josedercysilva.github.io/pt/processing-in-memory-pim/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://josedercysilva.github.io/pt/processing-in-memory-pim/"
+  },
+  "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+  "keywords": "pim, hardware, architecture, ai",
+  "author": {
+    "@type": "Person",
+    "name": "José Dercy",
+    "alternateName": [
+      "José Dercy Silva",
+      "josedercysilva"
+    ],
+    "url": "https://josedercysilva.github.io/",
+    "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+    "jobTitle": "Computer Engineering Undergraduate & Systems / Fullstack Developer",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Universidade Federal do Amazonas (UFAM)"
+    },
+    "sameAs": [
+      "https://github.com/josedercysilva",
+      "https://www.linkedin.com/in/josedercysilva",
+      "https://www.tabnews.com.br/josedercysilva",
+      "https://dev.to/josedercysilva",
+      "https://news.ycombinator.com/user?id=josedercysilva",
+      "https://lattes.cnpq.br/9814091576022006"
+    ],
+    "knowsAbout": [
+      "C",
+      "C++17",
+      "Linux Kernel",
+      "PREEMPT_RT",
+      "POSIX Threads",
+      "Verilog HDL",
+      "FPGA",
+      "MIPS Architecture",
+      "Processing-in-Memory",
+      "CXL 3.0",
+      "PyTorch",
+      "Go",
+      "Web Development"
+    ]
+  }
+}
+  </script>
+  <link rel="stylesheet" href="../../css/style.css?v=20">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-static-page="post" data-page-lang="pt" data-alt-url="../../en/processing-in-memory-pim/">
+
+  <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
+  <header>
+    <div class="container nav-container">
+      <a href="../../index.html" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Home</span><span class="accent-char">.</span></a>
+      <nav>
+        <a href="../../arquivo.html" id="nav-archive" data-i18n="nav.archive">Publicações</a>
+        <a href="../../sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
+
+        <!-- Seletor de Idioma -->
+        <div class="seletor-idioma">
+          <button id="btn-lang-pt" class="btn-idioma ativo" type="button" aria-label="Português">PT</button>
+          <button id="btn-lang-en" class="btn-idioma" type="button" aria-label="English">EN</button>
+        </div>
+
+        <!-- Interruptor de Tema (Sol - Pílula Verde - Lua) -->
+        <div class="tema-toggle-container">
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <label class="switch" for="toggle-tema" aria-label="Alternar tema escuro/claro">
+            <input type="checkbox" id="toggle-tema" checked>
+            <span class="slider"></span>
+          </label>
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== LEITOR DE ARTIGO ==================== -->
+  <main class="container">
+    <article>
+      <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <a href="../../arquivo.html" id="post-back-link" data-i18n="post.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
+            ← Voltar para publicações
+          </a>
+
+          <a href="../../en/processing-in-memory-pim/" id="post-translation-btn" class="tag" style="text-decoration: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;">🌐 Read this article in English →</a>
+        </div>
+
+        <h1 id="post-title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem;">
+          O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM
+        </h1>
+
+        <p id="post-desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
+          Por que não faz sentido colocar uma CPU na DRAM, como o PIM ataca o Memory Wall, os níveis PUM, Near-Bank PIM e PNM e a divisão híbrida na inferência de LLMs.
+        </p>
+
+        <div id="post-tags" class="post-tags">
+          <span class="tag">#pim</span><span class="tag">#hardware</span><span class="tag">#architecture</span><span class="tag">#ai</span>
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin-bottom: 2.5rem;" />
+
+      <!-- Conteúdo do Markdown pré-renderizado -->
+      <div id="post-body" class="prose">
+<p>Ao ouvir o termo "Processamento em Memória" (<em>Processing-in-Memory</em>, ou <strong>PIM</strong>), a primeira imagem que costuma vir à cabeça é a de um pente de RAM com um processador completo dentro — algo como um núcleo x86 ou ARM embutido nos chips de memória.</p>
+<p>Na prática, não é isso que PIM faz. E também não se trata de <em>in-memory computing</em> em software ou bancos de dados (como Redis, Apache Spark ou SAP HANA, que mantêm os dados na RAM em vez do disco). Em arquitetura de computadores, PIM significa adicionar unidades de cálculo simples e altamente paralelas próximas aos bancos de memória, para executar operações limitadas por largura de banda onde o dado já está armazenado — deixando o controle complexo na CPU hospedeira.</p>
+<hr/>
+<h2>1. Por que não colocar uma CPU completa dentro da DRAM?</h2>
+<p>Na engenharia de hardware, fundir uma CPU tradicional dentro de uma pastilha de DRAM esbarra em três limites físicos:</p>
+<ul>
+<li><strong>Processos de fabricação opostos:</strong> chips de DRAM são otimizados para densidade de capacitores e baixa fuga de corrente (poucas camadas de metal e transistores mais lentos). Já uma CPU exige muitas camadas metálicas de interconexão e transistores de chaveamento rápido. Misturar os dois no mesmo processo encarece o silício e piora ambos os lados.</li>
+<li><strong>Calor e retenção de carga:</strong> uma CPU completa dissipa muita potência térmica. Aquecer a DRAM acelera a perda de carga elétrica nos capacitores, exigindo ciclos de <em>refresh</em> mais frequentes e reduzindo a estabilidade e a capacidade útil do chip.</li>
+<li><strong>Área desperdiçada:</strong> boa parte de um processador de uso geral vai para lógica de controle, decodificadores complexos, predição de desvios e hierarquia de cache — estruturas que fazem pouco sentido dentro de um banco de memória voltado a operações regulares em massa.</li>
+</ul>
+<hr/>
+<h2>2. O problema que o PIM tenta resolver: o Memory Wall</h2>
+<p>Na arquitetura clássica (von Neumann), dados e processamento ficam fisicamente separados. Para somar ou multiplicar valores, a CPU ou GPU precisa buscá-los na memória externa, atravessando pinos de I/O, trilhas na placa e controladores de memória.</p>
+<p>Quando a computação tem muito reuso de dados (como multiplicar duas matrizes grandes, onde o mesmo valor é reutilizado dezenas de vezes nos registradores e caches), esse custo de transporte se dilui — o gargalo é o poder de cálculo (<em>compute-bound</em>).</p>
+<p>O problema aparece em operações com baixo reuso, como uma multiplicação matriz-vetor (<code>GEMV</code>), em que cada peso da matriz é lido da memória, usado uma única vez e descartado. Nesse cenário (<em>memory-bound</em>), as unidades de cálculo ficam ociosas esperando dados chegarem, e grande parte do tempo e da energia do sistema é gasta apenas movendo bits entre a memória e o processador.</p>
+<p>O PIM inverte essa lógica: em vez de puxar matrizes inteiras pelo barramento externo até o processador, mantém os dados estacionários na memória e aproxima blocos aritméticos enxutos (como multiplicadores-acumuladores, <code>MAC</code>, ou pequenas ULAs) dos bancos internos. Como vários bancos dentro do chip podem operar em paralelo sem passar pelo gargalo dos pinos externos, a largura de banda efetiva cresce em ordens de grandeza e o transporte de dados cai drasticamente.</p>
+<hr/>
+<h2>3. Os três níveis reais de PIM</h2>
+<p>Na literatura e nos protótipos da indústria, "processar na memória" aparece em um espectro de proximidade física:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Categoria</th>
+<th style="text-align:left">Onde fica a lógica</th>
+<th style="text-align:left">Papel típico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>PUM</strong> (<em>Processing-Using-Memory</em>)</td>
+<td style="text-align:left">Nas próprias células e <em>bitlines</em> da DRAM/SRAM, operando bit a bit (operações lógicas e somas seriais) sem circuitos aritméticos dedicados</td>
+<td style="text-align:left">Paralelismo extremo dentro da matriz de células; programação restrita e muito próxima do nível elétrico</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Near-Bank PIM</strong></td>
+<td style="text-align:left">Unidades aritméticas enxutas (<code>MAC</code>/ULA) ou pequenos núcleos simples acoplados diretamente a cada banco de memória</td>
+<td style="text-align:left">Produtos internos e operações vetoriais paralelas diretamente sobre os dados do banco (ex.: HBM-PIM, GDDR6-AiM, UPMEM)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PNM</strong> (<em>Processing-Near-Memory</em>)</td>
+<td style="text-align:left">No controlador de memória, no <em>buffer</em> do módulo ou no switch/dispositivo de expansão (como CXL), usando lógica CMOS convencional fora da pastilha DRAM</td>
+<td style="text-align:left">Agregação de resultados parciais vindos dos bancos, funções auxiliares e coordenação com o host</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2>4. Como funciona na prática: a divisão híbrida com a CPU</h2>
+<p>Como o PIM não substitui um processador de uso geral, ele opera em parceria com a CPU hospedeira. O sistema separa o que exige controle complexo ou alto reuso em cache do que é puro gargalo de banda de memória:</p>
+<pre><code class="language-text">┌──────────────────────────────────────────────────────────────────────────┐
+│ HOST CPU (Sistema Operacional, Controle Complexo e Operações Densas)     │
+│  • Executa o SO, fluxo irregular, desvios e bibliotecas de alto nível    │
+│  • Executa operações Compute-Bound (alto reuso em cache/registradores)   │
+└──────────────────────────────────┬───────────────────────────────────────┘
+                                   │ Barramento Externo (DDR / CXL)
+                                   │ Trafegam comandos + vetor de entrada
+                                   ▼ (a matriz de pesos permanece fixa)
+┌──────────────────────────────────────────────────────────────────────────┐
+│ SUBSISTEMA PIM                                                           │
+│  • [PNM / Controlador]: Recebe comandos, agrega reduções e funções aux.  │
+│  • [Banco 0]: Bloco de pesos W_0 + [MAC] ──┐                             │
+│  • [Banco 1]: Bloco de pesos W_1 + [MAC] ──┼──► Cálculo paralelo in-situ │
+│  • [Banco 2]: Bloco de pesos W_2 + [MAC] ──┤    na banda interna         │
+│  • [Banco N]: Bloco de pesos W_N + [MAC] ──┘                             │
+└──────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>Um exemplo atual dessa divisão aparece na inferência de <em>Large Language Models</em> (LLMs):</p>
+<ul>
+<li><strong>Na fase de <em>prefill</em></strong> (processamento do prompt de entrada), vários tokens são processados juntos por meio de multiplicações matriz-matriz (<code>GEMM</code>). Há alto reuso dos pesos em cache/registradores, cenário <em>compute-bound</em> em que GPUs tradicionais brilham.</li>
+<li><strong>Na fase de <em>decoding</em></strong> (geração de um token por vez), o cálculo vira uma multiplicação matriz-vetor (<code>GEMV</code>). Quase todos os pesos do modelo precisam ser lidos da memória para produzir um único token. Esse é exatamente o tipo de carga <em>memory-bound</em> em que arquiteturas PIM + PNM ganham vantagem.</li>
+</ul>
+<hr/>
+<h2>5. O desafio que ainda trava a adoção: software</h2>
+<p>O hardware de PIM já existe em diferentes formas — de memórias empilhadas e dispositivos baseados em CXL até protótipos acadêmicos em FPGA. O grande obstáculo hoje não é apenas fabricar os bancos com unidades <code>MAC</code>, mas integrá-los ao restante da pilha:</p>
+<ul>
+<li><strong>Sistema operacional:</strong> como expor memória capaz de computar na hierarquia do kernel (entre RAM convencional e dispositivos externos), lidando com alocação, migração de páginas e coerência de cache.</li>
+<li><strong>Compiladores e runtimes:</strong> como decidir automaticamente quais operações compensa enviar ao PIM (quando o ganho de banda supera o custo de coordenação) e quais devem permanecer na CPU ou GPU.</li>
+</ul>
+<hr/>
+<h2>Resumo</h2>
+<p>PIM não é um PC dentro da memória RAM nem um substituto universal para CPUs e GPUs. É uma resposta arquitetural para cargas <em>memory-bound</em>: em vez de gastar tempo e energia movendo grandes volumes de dados por barramentos estreitos, leva operações simples para perto dos bancos onde esses dados já vivem.</p>
+<p><em>Para um exemplo concreto de como PIM se conecta à expansão de memória via <a href="/pt/cxl-compute-express-link/">CXL 3.0</a> — e como estruturar um runtime em C++/Python sobre essa arquitetura com código e métricas — confira o relatório técnico completo: <a href="/pt/cent-runtime/">cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT)</a>.</em></p>
+<hr/>
+<h2>Leitura relacionada</h2>
+<ul>
+<li><a href="/pt/cxl-compute-express-link/">O que é CXL (Compute Express Link)? Como funciona em cima do PCIe e o que muda com o CXL 3.0</a></li>
+<li><a href="/pt/cent-runtime/">cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT)</a></li>
+</ul>
+
+      </div>
+    </article>
+  </main>
+
+  <!-- ==================== RODAPÉ ==================== -->
+  <footer>
+    <div class="container">
+      <p id="footer-text" data-i18n="footer.text">José Dercy • Construído com foco em simplicidade e conteúdo técnico.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/verilog.min.js"></script>
+  <script type="module" src="../../js/main.js?v=28"></script>
+</body>
+</html>

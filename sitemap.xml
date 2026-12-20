@@ -87,6 +87,22 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://josedercysilva.github.io/pt/processing-in-memory-pim/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/processing-in-memory-pim/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/processing-in-memory-pim/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/processing-in-memory-pim/"/>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://josedercysilva.github.io/en/processing-in-memory-pim/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/processing-in-memory-pim/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/processing-in-memory-pim/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/processing-in-memory-pim/"/>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://josedercysilva.github.io/posts/mips-pipeline-verilog/simulador/simulador_de10_lite.html</loc>
     <lastmod>2026-12-13</lastmod>
     <priority>0.7</priority>

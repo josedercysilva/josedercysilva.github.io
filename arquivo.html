@@ -174,6 +174,55 @@
         "position": 3,
         "item": {
           "@type": "TechArticle",
+          "headline": "O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM",
+          "description": "Por que não faz sentido colocar uma CPU na DRAM, como o PIM ataca o Memory Wall, os níveis PUM, Near-Bank PIM e PNM e a divisão híbrida na inferência de LLMs.",
+          "url": "https://josedercysilva.github.io/pt/processing-in-memory-pim/",
+          "datePublished": "2026-12-19",
+          "author": {
+            "@type": "Person",
+            "name": "José Dercy",
+            "alternateName": [
+              "José Dercy Silva",
+              "josedercysilva"
+            ],
+            "url": "https://josedercysilva.github.io/",
+            "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+            "jobTitle": "Computer Engineering Undergraduate & Systems / Fullstack Developer",
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Universidade Federal do Amazonas (UFAM)"
+            },
+            "sameAs": [
+              "https://github.com/josedercysilva",
+              "https://www.linkedin.com/in/josedercysilva",
+              "https://www.tabnews.com.br/josedercysilva",
+              "https://dev.to/josedercysilva",
+              "https://news.ycombinator.com/user?id=josedercysilva",
+              "https://lattes.cnpq.br/9814091576022006"
+            ],
+            "knowsAbout": [
+              "C",
+              "C++17",
+              "Linux Kernel",
+              "PREEMPT_RT",
+              "POSIX Threads",
+              "Verilog HDL",
+              "FPGA",
+              "MIPS Architecture",
+              "Processing-in-Memory",
+              "CXL 3.0",
+              "PyTorch",
+              "Go",
+              "Web Development"
+            ]
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "item": {
+          "@type": "TechArticle",
           "headline": "O que é CXL (Compute Express Link)? Como funciona em cima do PCIe e o que muda com o CXL 3.0",
           "description": "Visão técnica de coerência de cache (CXL.cache/CXL.mem), dispositivos Type 1–3, memory pooling e como o CXL 3.0 viabiliza inferência de LLMs sem GPU.",
           "url": "https://josedercysilva.github.io/pt/cxl-compute-express-link/",
@@ -272,14 +321,14 @@
   <main class="container" id="publications-page-container">
     <div class="pub-header-row">
       <h1 id="archive-title" class="pub-page-title" data-i18n="archive.title">Publicações</h1>
-      <span id="pub-filter-count" class="pub-filter-count">Exibindo 3 de 3</span>
+      <span id="pub-filter-count" class="pub-filter-count">Exibindo 4 de 4</span>
     </div>
 
     <div class="pub-toolbar">
       <div class="pub-filter-bar" role="group" aria-label="Filter publications">
-        <button type="button" class="pub-filter-btn active" data-filter="all" aria-pressed="true">Todos (3)</button>
+        <button type="button" class="pub-filter-btn active" data-filter="all" aria-pressed="true">Todos (4)</button>
         <button type="button" class="pub-filter-btn" data-filter="report" aria-pressed="false">Relatórios Técnicos (2)</button>
-        <button type="button" class="pub-filter-btn" data-filter="note" aria-pressed="false">Notas & Artigos Rápidos (1)</button>
+        <button type="button" class="pub-filter-btn" data-filter="note" aria-pressed="false">Notas & Artigos Rápidos (2)</button>
       </div>
     </div>
 
@@ -302,6 +351,15 @@
           <p class="pub-card-desc">Relatório técnico da implementação de um runtime em C++17 com C ABI nativa para despachar operações GEMV do Llama-2 7B em GDDR6-AiM via CXL 3.0.</p>
           <div class="post-tags"><span class="tag">#c++17</span><span class="tag">#pim</span><span class="tag">#cxl</span><span class="tag">#llm</span><span class="tag">#pytorch</span></div>
         </a>
+        <a href="pt/processing-in-memory-pim/" class="pub-list-card" data-kind="note" data-tags="pim,hardware,architecture,ai">
+          <div class="pub-card-meta">
+            <span class="pub-kind-badge">Nota & Artigo Rápido</span>
+            
+          </div>
+          <div class="pub-card-title">O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM</div>
+          <p class="pub-card-desc">Por que não faz sentido colocar uma CPU na DRAM, como o PIM ataca o Memory Wall, os níveis PUM, Near-Bank PIM e PNM e a divisão híbrida na inferência de LLMs.</p>
+          <div class="post-tags"><span class="tag">#pim</span><span class="tag">#hardware</span><span class="tag">#architecture</span><span class="tag">#ai</span></div>
+        </a>
         <a href="pt/cxl-compute-express-link/" class="pub-list-card" data-kind="note" data-tags="cxl,hardware,architecture,linux">
           <div class="pub-card-meta">
             <span class="pub-kind-badge">Nota & Artigo Rápido</span>
@@ -322,6 +380,6 @@
   </footer>
 
   <!-- Scripts -->
-  <script type="module" src="js/main.js?v=27"></script>
+  <script type="module" src="js/main.js?v=28"></script>
 </body>
 </html>
