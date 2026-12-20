@@ -1,6 +1,6 @@
 import { POSTS } from './posts-data.js?v=9';
-import { PROJECTS } from './projects-data.js?v=2';
-import { UI } from './i18n.js?v=11';
+import { PROJECTS } from './projects-data.js?v=3';
+import { UI } from './i18n.js?v=13';
 
 /* =========================================================
    ESTADO GLOBAL DA APLICAÇÃO
