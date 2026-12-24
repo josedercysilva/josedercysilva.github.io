@@ -17,7 +17,7 @@ from markdown_it import MarkdownIt
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://josedercysilva.github.io"
 CSS_VER = "20"
-JS_VER = "28"
+JS_VER = "29"
 
 AUTHOR_NAME = "José Dercy"
 AUTHOR_FULL = "José Dercy Silva"

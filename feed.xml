@@ -7,6 +7,30 @@
     <description>Relatórios técnicos de sistemas de baixo nível, C/C++17, Kernel Linux, arquitetura de hardware (Verilog/FPGA) e engenharia fullstack por José Dercy Silva (José Dercy).</description>
     <language>pt-BR</language>
     <item>
+      <title>O que são eBPF e XDP no Kernel Linux? Filtragem de Pacotes Antes do sk_buff</title>
+      <link>https://josedercysilva.github.io/pt/ebpf-xdp-linux-kernel/</link>
+      <guid isPermaLink="true">https://josedercysilva.github.io/pt/ebpf-xdp-linux-kernel/</guid>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Como eBPF e XDP resolvem o dilema entre Ring 0 e isolamento no Linux, filtrando pacotes no driver antes do sk_buff — comparados a iptables/Netfilter e LKMs.</description>
+      <category>ebpf</category>
+      <category>xdp</category>
+      <category>linux</category>
+      <category>kernel</category>
+      <category>networking</category>
+    </item>
+    <item>
+      <title>What Are eBPF and XDP in the Linux Kernel? Packet Filtering Before sk_buff</title>
+      <link>https://josedercysilva.github.io/en/ebpf-xdp-linux-kernel/</link>
+      <guid isPermaLink="true">https://josedercysilva.github.io/en/ebpf-xdp-linux-kernel/</guid>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
+      <description>How eBPF and XDP resolve the Ring 0 vs. isolation trade-off in Linux, filtering packets at the NIC driver before sk_buff — compared with Netfilter and LKMs.</description>
+      <category>ebpf</category>
+      <category>xdp</category>
+      <category>linux</category>
+      <category>kernel</category>
+      <category>networking</category>
+    </item>
+    <item>
       <title>O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM</title>
       <link>https://josedercysilva.github.io/pt/processing-in-memory-pim/</link>
       <guid isPermaLink="true">https://josedercysilva.github.io/pt/processing-in-memory-pim/</guid>

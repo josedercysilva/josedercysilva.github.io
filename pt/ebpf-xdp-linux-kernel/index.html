@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O que são eBPF e XDP no Kernel Linux? Filtragem de Pacotes Antes do sk_buff | José Dercy</title>
+  <meta name="description" content="Como eBPF e XDP resolvem o dilema entre Ring 0 e isolamento no Linux, filtrando pacotes no driver antes do sk_buff — comparados a iptables/Netfilter e LKMs.">
+  <meta name="author" content="José Dercy Silva (José Dercy)">
+  <meta name="keywords" content="ebpf, xdp, linux, kernel, networking">
+  <link rel="canonical" href="https://josedercysilva.github.io/pt/ebpf-xdp-linux-kernel/">
+  <link rel="alternate" hreflang="pt-BR" href="https://josedercysilva.github.io/pt/ebpf-xdp-linux-kernel/">
+  <link rel="alternate" hreflang="en" href="https://josedercysilva.github.io/en/ebpf-xdp-linux-kernel/">
+  <link rel="alternate" hreflang="x-default" href="https://josedercysilva.github.io/en/ebpf-xdp-linux-kernel/">
+  <link rel="alternate" type="application/rss+xml" title="José Dercy RSS Feed" href="https://josedercysilva.github.io/feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="José Dercy">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="O que são eBPF e XDP no Kernel Linux? Filtragem de Pacotes Antes do sk_buff">
+  <meta property="og:description" content="Como eBPF e XDP resolvem o dilema entre Ring 0 e isolamento no Linux, filtrando pacotes no driver antes do sk_buff — comparados a iptables/Netfilter e LKMs.">
+  <meta property="og:url" content="https://josedercysilva.github.io/pt/ebpf-xdp-linux-kernel/">
+  <meta property="og:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:author" content="José Dercy Silva">
+  <meta property="article:tag" content="ebpf">
+  <meta property="article:tag" content="xdp">
+  <meta property="article:tag" content="linux">
+  <meta property="article:tag" content="kernel">
+  <meta property="article:tag" content="networking">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="O que são eBPF e XDP no Kernel Linux? Filtragem de Pacotes Antes do sk_buff">
+  <meta name="twitter:description" content="Como eBPF e XDP resolvem o dilema entre Ring 0 e isolamento no Linux, filtrando pacotes no driver antes do sk_buff — comparados a iptables/Netfilter e LKMs.">
+  <meta name="twitter:image" content="https://josedercysilva.github.io/img/foto_josedercysilva.jpg">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "O que são eBPF e XDP no Kernel Linux? Filtragem de Pacotes Antes do sk_buff",
+  "description": "Como eBPF e XDP resolvem o dilema entre Ring 0 e isolamento no Linux, filtrando pacotes no driver antes do sk_buff — comparados a iptables/Netfilter e LKMs.",
+  "inLanguage": "pt-BR",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "url": "https://josedercysilva.github.io/pt/ebpf-xdp-linux-kernel/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://josedercysilva.github.io/pt/ebpf-xdp-linux-kernel/"
+  },
+  "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+  "keywords": "ebpf, xdp, linux, kernel, networking",
+  "author": {
+    "@type": "Person",
+    "name": "José Dercy",
+    "alternateName": [
+      "José Dercy Silva",
+      "josedercysilva"
+    ],
+    "url": "https://josedercysilva.github.io/",
+    "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+    "jobTitle": "Computer Engineering Undergraduate & Systems / Fullstack Developer",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Universidade Federal do Amazonas (UFAM)"
+    },
+    "sameAs": [
+      "https://github.com/josedercysilva",
+      "https://www.linkedin.com/in/josedercysilva",
+      "https://www.tabnews.com.br/josedercysilva",
+      "https://dev.to/josedercysilva",
+      "https://news.ycombinator.com/user?id=josedercysilva",
+      "https://lattes.cnpq.br/9814091576022006"
+    ],
+    "knowsAbout": [
+      "C",
+      "C++17",
+      "Linux Kernel",
+      "PREEMPT_RT",
+      "POSIX Threads",
+      "Verilog HDL",
+      "FPGA",
+      "MIPS Architecture",
+      "Processing-in-Memory",
+      "CXL 3.0",
+      "PyTorch",
+      "Go",
+      "Web Development"
+    ]
+  }
+}
+  </script>
+  <link rel="stylesheet" href="../../css/style.css?v=20">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-static-page="post" data-page-lang="pt" data-alt-url="../../en/ebpf-xdp-linux-kernel/">
+
+  <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
+  <header>
+    <div class="container nav-container">
+      <a href="../../index.html" id="nav-brand" class="brand-title"><span data-i18n="nav.brand">Home</span><span class="accent-char">.</span></a>
+      <nav>
+        <a href="../../arquivo.html" id="nav-archive" data-i18n="nav.archive">Publicações</a>
+        <a href="../../sobre.html" id="nav-about" data-i18n="nav.about">Sobre</a>
+
+        <!-- Seletor de Idioma -->
+        <div class="seletor-idioma">
+          <button id="btn-lang-pt" class="btn-idioma ativo" type="button" aria-label="Português">PT</button>
+          <button id="btn-lang-en" class="btn-idioma" type="button" aria-label="English">EN</button>
+        </div>
+
+        <!-- Interruptor de Tema (Sol - Pílula Verde - Lua) -->
+        <div class="tema-toggle-container">
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <label class="switch" for="toggle-tema" aria-label="Alternar tema escuro/claro">
+            <input type="checkbox" id="toggle-tema" checked>
+            <span class="slider"></span>
+          </label>
+          <svg class="icone-tema" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== LEITOR DE ARTIGO ==================== -->
+  <main class="container">
+    <article>
+      <div style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <a href="../../arquivo.html" id="post-back-link" data-i18n="post.back" style="font-family: var(--font-mono); font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">
+            ← Voltar para publicações
+          </a>
+
+          <a href="../../en/ebpf-xdp-linux-kernel/" id="post-translation-btn" class="tag" style="text-decoration: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;">🌐 Read this article in English →</a>
+        </div>
+
+        <h1 id="post-title" style="color: var(--text-heading); font-size: 2.2rem; line-height: 1.25; margin-bottom: 1rem;">
+          O que são eBPF e XDP no Kernel Linux? Filtragem de Pacotes Antes do sk_buff
+        </h1>
+
+        <p id="post-desc" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.5; margin-bottom: 1.25rem;">
+          Como eBPF e XDP resolvem o dilema entre Ring 0 e isolamento no Linux, filtrando pacotes no driver antes do sk_buff — comparados a iptables/Netfilter e LKMs.
+        </p>
+
+        <div id="post-tags" class="post-tags">
+          <span class="tag">#ebpf</span><span class="tag">#xdp</span><span class="tag">#linux</span><span class="tag">#kernel</span><span class="tag">#networking</span>
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin-bottom: 2.5rem;" />
+
+      <!-- Conteúdo do Markdown pré-renderizado -->
+      <div id="post-body" class="prose">
+<p>Rodar código customizado dentro do Kernel Linux sempre esbarrou em um dilema clássico de Sistemas Operacionais: ganhar performance executando em modo privilegiado (como o Ring 0 em x86) ou manter isolamento e segurança executando em espaço de usuário (Ring 3).</p>
+<p>É exatamente nesse ponto que entram <strong>eBPF</strong> e <strong>XDP</strong>:</p>
+<ul>
+<li><strong>eBPF</strong> (<em>originalmente extended Berkeley Packet Filter</em>) é uma máquina virtual leve (de bytecode) dentro do Kernel Linux que permite anexar programas seguros e compilados via JIT a eventos do sistema (rede, syscalls, tracepoints) sem recompilar o kernel nem carregar módulos de kernel (<code>LKM</code>).</li>
+<li><strong>XDP</strong> (<em>eXpress Data Path</em>) é um gancho (<em>hook</em>) de rede de alta performance que executa programas eBPF logo na chegada do pacote no driver da placa de rede — antes mesmo de o kernel alocar as estruturas tradicionais da pilha TCP/IP.</li>
+</ul>
+<p>Para entender por que isso faz diferença prática, vale comparar as três formas de processar ou filtrar pacotes no Linux.</p>
+<hr/>
+<h2>1. O dilema clássico: Microkernel vs. Monolítico</h2>
+<p>Na arquitetura de sistemas operacionais, existem dois extremos conhecidos:</p>
+<ul>
+<li><strong>Microkernel:</strong> isola drivers e serviços em espaço de usuário. Uma falha em um componente não derruba o sistema inteiro, mas a comunicação entre processos (IPC) e as trocas de contexto cobram um preço em latência e throughput.</li>
+<li><strong>Kernel monolítico (como o Linux):</strong> mantém drivers, pilha de rede e subsistemas no mesmo espaço privilegiado (Ring 0). A execução é rápida, mas qualquer código ali tem acesso total à memória do kernel.</li>
+</ul>
+<p>O desafio em redes de alto volume — como firewalls, balanceadores de carga e mitigação de ataques DDoS — é obter a velocidade do Ring 0 sem abrir mão da estabilidade do sistema.</p>
+<hr/>
+<h2>2. O caminho padrão: Netfilter / <code>iptables</code> (e o custo do <code>sk_buff</code>)</h2>
+<p>No fluxo tradicional de rede do Linux, os pacotes passam pela pilha do kernel e pelos ganchos do Netfilter (<code>iptables</code> / <code>nftables</code>):</p>
+<figure class="prose-figure"><a href="../../posts/ebpf-xdp-linux-kernel/img/fluxo_netfilter_skbuff.svg" rel="noopener noreferrer" target="_blank"><img alt="Fluxo tradicional de pacotes no Linux via Netfilter (iptables/nftables) e o custo de alocação do sk_buff antes do descarte" loading="lazy" src="../../posts/ebpf-xdp-linux-kernel/img/fluxo_netfilter_skbuff.svg"/></a><figcaption>Fluxo tradicional de pacotes no Linux via Netfilter (iptables/nftables) e o custo de alocação do sk_buff antes do descarte</figcaption></figure>
+<p>O gargalo aqui aparece quando o objetivo é descartar grandes volumes de tráfego indesejado. Antes mesmo de uma regra do <code>iptables</code> ou <code>nftables</code> decidir bloquear um pacote — seja em <code>INPUT</code> ou logo na entrada em <code>PREROUTING</code> —, o kernel já precisou alocar e preencher a estrutura <code>sk_buff</code> (o descritor interno de pacotes do Linux) e iniciar o percurso na pilha de rede.</p>
+<p>Em cenários normais isso passa despercebido, mas sob rajadas intensas de pacotes (como um ataque DoS/DDoS), gastar ciclos de CPU e memória alocando <code>sk_buff</code> apenas para jogar o pacote fora rapidamente satura a máquina.</p>
+<hr/>
+<h2>3. A abordagem tradicional no Ring 0: Módulos de Kernel (LKM)</h2>
+<p>O Linux permite estender o kernel carregando módulos escritos em C (LKM — <em>Loadable Kernel Modules</em>), que continuam sendo a base de drivers e subsistemas do sistema operacional.</p>
+<figure class="prose-figure"><a href="../../posts/ebpf-xdp-linux-kernel/img/fluxo_lkm_ring0.svg" rel="noopener noreferrer" target="_blank"><img alt="Fluxo de processamento de pacotes em Módulo de Kernel (LKM) rodando em Ring 0 sem sandbox e risco de Kernel Panic" loading="lazy" src="../../posts/ebpf-xdp-linux-kernel/img/fluxo_lkm_ring0.svg"/></a><figcaption>Fluxo de processamento de pacotes em Módulo de Kernel (LKM) rodando em Ring 0 sem sandbox e risco de Kernel Panic</figcaption></figure>
+<p>Para tarefas dinâmicas de filtragem ou observabilidade, porém, escrever um LKM cobra dois preços altos:</p>
+<ul>
+<li><strong>Ausência de sandbox:</strong> um erro de ponteiro, acesso fora dos limites ou condição de corrida no Ring 0 pode corromper memória do kernel e derrubar o servidor inteiro (<em>Kernel Panic</em>).</li>
+<li><strong>Acoplamento e manutenção:</strong> módulos dependem das estruturas internas da versão do kernel em uso (sem garantia de ABI interna estável), exigindo manutenção constante em atualizações.</li>
+</ul>
+<hr/>
+<h2>4. Onde entram eBPF e XDP</h2>
+<p>Sem mudar a arquitetura monolítica do Linux, o modelo com eBPF + XDP entrega um meio-termo prático para extensões no kernel: velocidade de código nativo no Ring 0 com verificação estática antes da execução.</p>
+<figure class="prose-figure"><a href="../../posts/ebpf-xdp-linux-kernel/img/fluxo_ebpf_xdp.svg" rel="noopener noreferrer" target="_blank"><img alt="Fluxo eBPF e XDP com Verificador Estático, compilação JIT e descarte imediato via XDP_DROP antes da alocação do sk_buff" loading="lazy" src="../../posts/ebpf-xdp-linux-kernel/img/fluxo_ebpf_xdp.svg"/></a><figcaption>Fluxo eBPF e XDP com Verificador Estático, compilação JIT e descarte imediato via XDP_DROP antes da alocação do sk_buff</figcaption></figure>
+<p>Dois mecanismos explicam o ganho:</p>
+<ol>
+<li><strong>Segurança via Verificador Estático + JIT:</strong> antes de o bytecode eBPF ser aceito pelo kernel, o Verificador analisa estaticamente os caminhos de execução — garantindo que o programa termina (sem loops infinitos), só acessa regiões de memória válidas dentro dos limites checados e só chama funções auxiliares (<em>helpers</em> / <code>kfuncs</code>) autorizadas. Uma vez aprovado, o compilador JIT traduz o bytecode para instruções nativas da CPU.</li>
+<li><strong>Processamento antecipado via XDP:</strong> no modo <code>Native</code> (suportado pelo driver da placa de rede) ou <code>Offloaded</code> (executado na própria NIC), o programa eBPF inspeciona o buffer bruto do pacote na recepção antes da alocação do <code>sk_buff</code>. Se o pacote for descartado com <code>XDP_DROP</code>, ele morre ali mesmo, economizando memória e ciclos da pilha TCP/IP. Se for legítimo, <code>XDP_PASS</code> entrega o pacote ao caminho normal do kernel (também existem ações como <code>XDP_TX</code> e <code>XDP_REDIRECT</code> para reenvio rápido). <em>(Em drivers sem suporte nativo, existe ainda o modo Generic, que roda após o <code>sk_buff</code> apenas como fallback para testes.)</em></li>
+</ol>
+<hr/>
+<h2>5. Resumo comparativo</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Abordagem</th>
+<th style="text-align:left">Onde executa</th>
+<th style="text-align:center">Aloca <code>sk_buff</code> antes do filtro?</th>
+<th style="text-align:left">Isolamento / Segurança</th>
+<th style="text-align:left">Uso típico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Netfilter (<code>iptables</code>/<code>nftables</code>)</td>
+<td style="text-align:left">Pilha de rede do kernel</td>
+<td style="text-align:center">Sim</td>
+<td style="text-align:left">Alto (regras declarativas gerenciadas pelo kernel)</td>
+<td style="text-align:left">Firewall geral, NAT, roteamento comum</td>
+</tr>
+<tr>
+<td style="text-align:left">Módulo de Kernel (LKM)</td>
+<td style="text-align:left">Ring 0 (C nativo)</td>
+<td style="text-align:center">Depende do ponto de gancho</td>
+<td style="text-align:left">Nenhum (erro de memória pode causar <em>Kernel Panic</em>)</td>
+<td style="text-align:left">Drivers de hardware e subsistemas estruturais</td>
+</tr>
+<tr>
+<td style="text-align:left">eBPF + XDP (Native)</td>
+<td style="text-align:left">Driver da NIC (bytecode verificado + JIT)</td>
+<td style="text-align:center">Não</td>
+<td style="text-align:left">Sandbox validada pelo Verificador estático</td>
+<td style="text-align:left">Mitigação de DDoS, balanceadores L4, filtragem de alta taxa</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2>Conclusão</h2>
+<p>O eBPF não substitui completamente <code>iptables</code>/<code>nftables</code> nem elimina módulos de kernel — cada camada continua tendo seu papel. O que ele muda é a fronteira do que é viável fazer dentro do Linux em produção: executar lógica programável direto no caminho crítico de chegada dos pacotes, antes mesmo do <code>sk_buff</code>, sem expor o servidor ao risco de um código C sem rede de proteção rodando no Ring 0.</p>
+<hr/>
+<h2>Leitura relacionada</h2>
+<ul>
+<li><a href="/pt/cxl-compute-express-link/">O que é CXL (Compute Express Link)? Como funciona em cima do PCIe e o que muda com o CXL 3.0</a></li>
+<li><a href="/pt/processing-in-memory-pim/">O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM</a></li>
+</ul>
+
+      </div>
+    </article>
+  </main>
+
+  <!-- ==================== RODAPÉ ==================== -->
+  <footer>
+    <div class="container">
+      <p id="footer-text" data-i18n="footer.text">José Dercy • Construído com foco em simplicidade e conteúdo técnico.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/verilog.min.js"></script>
+  <script type="module" src="../../js/main.js?v=29"></script>
+</body>
+</html>

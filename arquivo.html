@@ -174,6 +174,55 @@
         "position": 3,
         "item": {
           "@type": "TechArticle",
+          "headline": "O que são eBPF e XDP no Kernel Linux? Filtragem de Pacotes Antes do sk_buff",
+          "description": "Como eBPF e XDP resolvem o dilema entre Ring 0 e isolamento no Linux, filtrando pacotes no driver antes do sk_buff — comparados a iptables/Netfilter e LKMs.",
+          "url": "https://josedercysilva.github.io/pt/ebpf-xdp-linux-kernel/",
+          "datePublished": "2026-12-24",
+          "author": {
+            "@type": "Person",
+            "name": "José Dercy",
+            "alternateName": [
+              "José Dercy Silva",
+              "josedercysilva"
+            ],
+            "url": "https://josedercysilva.github.io/",
+            "image": "https://josedercysilva.github.io/img/foto_josedercysilva.jpg",
+            "jobTitle": "Computer Engineering Undergraduate & Systems / Fullstack Developer",
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Universidade Federal do Amazonas (UFAM)"
+            },
+            "sameAs": [
+              "https://github.com/josedercysilva",
+              "https://www.linkedin.com/in/josedercysilva",
+              "https://www.tabnews.com.br/josedercysilva",
+              "https://dev.to/josedercysilva",
+              "https://news.ycombinator.com/user?id=josedercysilva",
+              "https://lattes.cnpq.br/9814091576022006"
+            ],
+            "knowsAbout": [
+              "C",
+              "C++17",
+              "Linux Kernel",
+              "PREEMPT_RT",
+              "POSIX Threads",
+              "Verilog HDL",
+              "FPGA",
+              "MIPS Architecture",
+              "Processing-in-Memory",
+              "CXL 3.0",
+              "PyTorch",
+              "Go",
+              "Web Development"
+            ]
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "item": {
+          "@type": "TechArticle",
           "headline": "O que é Processamento em Memória (PIM)? Por que não é colocar uma CPU dentro da RAM",
           "description": "Por que não faz sentido colocar uma CPU na DRAM, como o PIM ataca o Memory Wall, os níveis PUM, Near-Bank PIM e PNM e a divisão híbrida na inferência de LLMs.",
           "url": "https://josedercysilva.github.io/pt/processing-in-memory-pim/",
@@ -220,7 +269,7 @@
       },
       {
         "@type": "ListItem",
-        "position": 4,
+        "position": 5,
         "item": {
           "@type": "TechArticle",
           "headline": "O que é CXL (Compute Express Link)? Como funciona em cima do PCIe e o que muda com o CXL 3.0",
@@ -321,14 +370,14 @@
   <main class="container" id="publications-page-container">
     <div class="pub-header-row">
       <h1 id="archive-title" class="pub-page-title" data-i18n="archive.title">Publicações</h1>
-      <span id="pub-filter-count" class="pub-filter-count">Exibindo 4 de 4</span>
+      <span id="pub-filter-count" class="pub-filter-count">Exibindo 5 de 5</span>
     </div>
 
     <div class="pub-toolbar">
       <div class="pub-filter-bar" role="group" aria-label="Filter publications">
-        <button type="button" class="pub-filter-btn active" data-filter="all" aria-pressed="true">Todos (4)</button>
+        <button type="button" class="pub-filter-btn active" data-filter="all" aria-pressed="true">Todos (5)</button>
         <button type="button" class="pub-filter-btn" data-filter="report" aria-pressed="false">Relatórios Técnicos (2)</button>
-        <button type="button" class="pub-filter-btn" data-filter="note" aria-pressed="false">Notas & Artigos Rápidos (2)</button>
+        <button type="button" class="pub-filter-btn" data-filter="note" aria-pressed="false">Notas & Artigos Rápidos (3)</button>
       </div>
     </div>
 
@@ -350,6 +399,15 @@
           <div class="pub-card-title">cent_runtime: Runtime C++17 e C ABI para Arquitetura Near-Bank PIM (CENT)</div>
           <p class="pub-card-desc">Relatório técnico da implementação de um runtime em C++17 com C ABI nativa para despachar operações GEMV do Llama-2 7B em GDDR6-AiM via CXL 3.0.</p>
           <div class="post-tags"><span class="tag">#c++17</span><span class="tag">#pim</span><span class="tag">#cxl</span><span class="tag">#llm</span><span class="tag">#pytorch</span></div>
+        </a>
+        <a href="pt/ebpf-xdp-linux-kernel/" class="pub-list-card" data-kind="note" data-tags="ebpf,xdp,linux,kernel,networking">
+          <div class="pub-card-meta">
+            <span class="pub-kind-badge">Nota & Artigo Rápido</span>
+            
+          </div>
+          <div class="pub-card-title">O que são eBPF e XDP no Kernel Linux? Filtragem de Pacotes Antes do sk_buff</div>
+          <p class="pub-card-desc">Como eBPF e XDP resolvem o dilema entre Ring 0 e isolamento no Linux, filtrando pacotes no driver antes do sk_buff — comparados a iptables/Netfilter e LKMs.</p>
+          <div class="post-tags"><span class="tag">#ebpf</span><span class="tag">#xdp</span><span class="tag">#linux</span><span class="tag">#kernel</span><span class="tag">#networking</span></div>
         </a>
         <a href="pt/processing-in-memory-pim/" class="pub-list-card" data-kind="note" data-tags="pim,hardware,architecture,ai">
           <div class="pub-card-meta">
@@ -380,6 +438,6 @@
   </footer>
 
   <!-- Scripts -->
-  <script type="module" src="js/main.js?v=28"></script>
+  <script type="module" src="js/main.js?v=29"></script>
 </body>
 </html>

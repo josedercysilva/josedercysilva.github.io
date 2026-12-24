@@ -1,4 +1,4 @@
-import { POSTS } from './posts-data.js?v=13';
+import { POSTS } from './posts-data.js?v=14';
 import { PROJECTS } from './projects-data.js?v=3';
 import { UI } from './i18n.js?v=17';
 

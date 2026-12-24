@@ -68,5 +68,22 @@
       "description": "Why putting a full CPU inside DRAM hits physical limits, how PIM addresses the Memory Wall, the PUM / Near-Bank PIM / PNM levels, and hybrid CPU/PIM execution for LLM inference.",
       "file": "posts/processing-in-memory-pim/en.md"
     }
+  },
+  {
+    "slug": "ebpf-xdp-linux-kernel",
+    "kind": "note",
+    "pubDate": "2026-12-24",
+    "tags": ["ebpf", "xdp", "linux", "kernel", "networking"],
+    "ogImage": "img/foto_josedercysilva.jpg",
+    "pt": {
+      "title": "O que são eBPF e XDP no Kernel Linux? Filtragem de Pacotes Antes do sk_buff",
+      "description": "Como eBPF e XDP resolvem o dilema entre Ring 0 e isolamento no Linux, filtrando pacotes no driver antes do sk_buff — comparados a iptables/Netfilter e LKMs.",
+      "file": "posts/ebpf-xdp-linux-kernel/pt.md"
+    },
+    "en": {
+      "title": "What Are eBPF and XDP in the Linux Kernel? Packet Filtering Before sk_buff",
+      "description": "How eBPF and XDP resolve the Ring 0 vs. isolation trade-off in Linux, filtering packets at the NIC driver before sk_buff — compared with Netfilter and LKMs.",
+      "file": "posts/ebpf-xdp-linux-kernel/en.md"
+    }
   }
 ]

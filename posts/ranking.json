@@ -2,5 +2,6 @@
   "mips-pipeline-verilog": 10,
   "cent-runtime": 9,
   "cxl-compute-express-link": 6,
-  "processing-in-memory-pim": 6
+  "processing-in-memory-pim": 6,
+  "ebpf-xdp-linux-kernel": 6
 }

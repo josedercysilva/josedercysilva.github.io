@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310">
+  <defs>
+    <marker id="arrowBlack" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#000000"/>
+    </marker>
+    <marker id="arrowGreen" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#548235"/>
+    </marker>
+  </defs>
+
+  <style>
+    .serif { font-family: "Liberation Serif", "Times New Roman", serif; fill: #000000; }
+    .mono  { font-family: "Liberation Mono", "Fira Code", monospace; fill: #000000; }
+    .outer { fill: #ffffff; stroke: #1f3864; stroke-width: 1.3; }
+    .hdr   { font-size: 13px; font-weight: bold; fill: #1f3864; text-anchor: middle; }
+    .lbl   { font-size: 12px; font-weight: bold; text-anchor: middle; }
+    .sub   { font-size: 10.5px; fill: #334155; text-anchor: middle; }
+    .tag   { font-size: 10px; fill: #2f5e24; font-weight: bold; }
+    .wire  { fill: none; stroke: #000000; stroke-width: 1.4; marker-end: url(#arrowBlack); }
+    .wire-g { fill: none; stroke: #548235; stroke-width: 1.5; marker-end: url(#arrowGreen); }
+  </style>
+
+  <!-- Outer Frame -->
+  <rect x="0" y="0" width="960" height="310" fill="#ffffff"/>
+  <rect x="10" y="10" width="940" height="290" class="outer"/>
+
+  <!-- Title -->
+  <text x="480" y="32" class="serif hdr">eBPF + XDP Model: Static Verification, JIT Compilation, and Filtering Before sk_buff</text>
+
+  <!-- Top Box: Static Verifier (centered over eBPF Program) -->
+  <rect x="394" y="48" width="284" height="68" fill="#e2efda" stroke="#548235" stroke-width="1.4"/>
+  <text x="536" y="70" class="serif lbl" style="fill:#2f5e24;">Static Verifier (Kernel)</text>
+  <text x="536" y="88" class="serif sub">Memory bounds • Termination • helpers / kfuncs</text>
+  <text x="536" y="105" class="serif sub" style="font-weight:bold; fill:#2f5e24;">Approved → JIT Compilation (native code)</text>
+
+  <!-- Downward Arrow: Verifier -> eBPF Program -->
+  <line x1="536" y1="116" x2="536" y2="156" class="wire-g"/>
+  <text x="546" y="140" class="serif tag" text-anchor="start">safely attached</text>
+
+  <!-- Box 1: NIC -->
+  <rect x="28" y="176" width="136" height="72" fill="#dae3f3" stroke="#1f3864" stroke-width="1.2"/>
+  <text x="96" y="205" class="serif lbl">Network Card</text>
+  <text x="96" y="225" class="mono sub">(NIC)</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="164" y1="212" x2="192" y2="212" class="wire"/>
+
+  <!-- Box 2: Driver (XDP Hook) -->
+  <rect x="196" y="176" width="166" height="72" fill="#dae3f3" stroke="#1f3864" stroke-width="1.2"/>
+  <text x="279" y="205" class="serif lbl">Driver (XDP Hook)</text>
+  <text x="279" y="225" class="serif sub">Raw RX packet buffer</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="362" y1="212" x2="390" y2="212" class="wire"/>
+
+  <!-- Box 3: eBPF Program -->
+  <rect x="394" y="160" width="284" height="104" fill="#9dc3e6" stroke="#1f3864" stroke-width="1.4"/>
+  <text x="536" y="186" class="serif lbl">eBPF Program (JIT in Ring 0)</text>
+  <line x1="414" y1="196" x2="658" y2="196" stroke="#1f3864" stroke-width="0.8"/>
+  <text x="536" y="216" class="serif sub">Inspects packet before sk_buff allocation</text>
+  <text x="536" y="236" class="mono sub" style="font-size:10px;">Modes: Native (driver) | Offloaded (NIC)</text>
+
+  <!-- Split Arrows 3 -> Outputs -->
+  <path d="M 678 192 L 704 192 L 704 176 L 730 176" class="wire-g"/>
+  <path d="M 678 232 L 704 232 L 704 248 L 730 248" class="wire"/>
+
+  <!-- Output Top: XDP_DROP -->
+  <rect x="734" y="146" width="198" height="60" fill="#e2efda" stroke="#548235" stroke-width="1.4"/>
+  <text x="833" y="169" class="mono lbl" style="fill:#2f5e24;">XDP_DROP</text>
+  <text x="833" y="187" class="serif sub">Immediate drop in driver</text>
+  <text x="833" y="201" class="serif sub" style="font-weight:bold;">No sk_buff allocated</text>
+
+  <!-- Output Bottom: XDP_PASS -->
+  <rect x="734" y="218" width="198" height="60" fill="#dae3f3" stroke="#1f3864" stroke-width="1.2"/>
+  <text x="833" y="241" class="mono lbl">XDP_PASS</text>
+  <text x="833" y="259" class="serif sub">Allocates sk_buff &amp; enters stack</text>
+  <text x="833" y="273" class="mono sub" style="font-size:9.5px;">(+ XDP_TX / XDP_REDIRECT)</text>
+</svg>
